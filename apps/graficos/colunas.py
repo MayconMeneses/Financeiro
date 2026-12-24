@@ -3,10 +3,11 @@
 from dataclasses import dataclass
 from typing import Any
 
-from apps.graficos.base import DIREITA, ESQUERDA, Escala, Grafico, reais
+from apps.graficos.base import DIREITA, Escala, Grafico, reais
 
 MAXIMO_DE_GRUPOS = 24
 LARGURA_MAXIMA = 20
+INICIO = 64  # à esquerda ficam os valores do eixo, que as colunas não podem cobrir
 
 
 @dataclass(frozen=True)
@@ -22,12 +23,12 @@ def colunas(titulo: str, rotulos: list[str], series: list[Serie], **extra) -> Gr
     corte = max(0, len(rotulos) - MAXIMO_DE_GRUPOS)
     escala = Escala.para([v for s in series for v in s.valores[corte:]])
     quantos = len(rotulos) - corte
-    passo = (DIREITA - ESQUERDA) // max(1, quantos)
+    passo = (DIREITA - INICIO) // max(1, quantos)
     largura = max(1, min(LARGURA_MAXIMA, (passo - 4) // len(series) - 2))
     grupos = []
     for n in range(quantos):
         i = n + corte
-        centro = ESQUERDA + passo * n + passo // 2
+        centro = INICIO + passo * n + passo // 2
         x = centro - (len(series) * (largura + 2) - 2) // 2
         partes, textos = [], []
         for serie in series:
@@ -39,7 +40,7 @@ def colunas(titulo: str, rotulos: list[str], series: list[Serie], **extra) -> Gr
         mostrar = quantos <= 6 or n % (quantos // 6 + 1) == 0
         grupos.append(
             {
-                "x": ESQUERDA + passo * n, "largura": passo, "centro": centro, "partes": partes,
+                "x": INICIO + passo * n, "largura": passo, "centro": centro, "partes": partes,
                 "rotulo": rotulos[i].split("/")[0] if mostrar else "",
                 "dica": f"{rotulos[i]}. " + ". ".join(textos),
             }

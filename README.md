@@ -13,6 +13,26 @@ Feito em Python (Django 5.2 LTS) e PostgreSQL 18, com interface em português, r
 - **Família:** divisão de contas e reembolsos.
 - **Relatórios:** 14 tipos, em PDF, Excel e CSV, e importação de extratos com prévia e detecção de duplicados.
 
+## Telas
+
+Todos os dados das imagens são fictícios.
+
+![Tela inicial com o valor livre para gastar, os atalhos e os totais do mês](docs/imagens/inicio.png)
+
+O que passa do limite aparece em vermelho, com o valor escrito:
+
+![Gráficos de receitas e despesas por mês e de despesas por categoria, com Lazer R$ 65,00 acima do limite](docs/imagens/graficos.png)
+
+| Orçamento | Cartões |
+|---|---|
+| ![Orçamento do mês por categoria](docs/imagens/orcamento.png) | ![Faturas abertas e fechadas de cada cartão](docs/imagens/cartoes.png) |
+| **Planejamento** | **Dinheiro guardado** |
+| ![Cálculo do dinheiro livre até o próximo recebimento](docs/imagens/planejamento.png) | ![Progresso da reserva de emergência e de um objetivo](docs/imagens/reservas.png) |
+
+No celular:
+
+<img src="docs/imagens/celular-inicio.png" width="270" alt="Tela inicial no celular"> <img src="docs/imagens/celular-orcamento.png" width="270" alt="Orçamento no celular">
+
 ## Segurança
 
 - Cada pessoa cria a própria conta na sua instalação e só entra com e-mail e senha. Nenhuma tela financeira abre sem isso.

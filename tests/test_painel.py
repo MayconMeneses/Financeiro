@@ -131,3 +131,14 @@ def test_consultas_do_painel_nao_crescem_com_os_lancamentos(cliente_ana, ana):
     contar()
     assert contar() <= poucas + 2, poucas
     assert poucas < 130, poucas
+
+
+@pytest.mark.parametrize("meses", [1, 6, 12, 24])
+def test_colunas_nao_cobrem_os_valores_do_eixo(meses):
+    """O maior texto do eixo, "R$ 12,5 mil", ocupa até 60 unidades do desenho."""
+    series = [Serie("Recebido", [2_500_000] * meses), Serie("Gastos", [900_000] * meses)]
+    dados = colunas("Teste", ["jan/2026"] * meses, series).dados
+    assert "R$ 12,5 mil" in [g["texto"] for g in dados["guias"]]
+    partes = [p for g in dados["grupos"] for p in g["partes"]]
+    assert min(p["x"] for p in partes) >= 60
+    assert max(p["x"] + p["largura"] for p in partes) <= 276
