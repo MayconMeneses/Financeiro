@@ -123,3 +123,7 @@ Regras do projeto: no máximo 300 linhas por arquivo Python, valores em centavos
 | `scripts` | Banco, servidor, cópias, atualização, testes e referência |
 | `tests` | Testes automatizados |
 | `docs` | Manuais, regras e referência |
+
+## Licença
+
+Copyright (c) 2026 Maycon Meneses. Todos os direitos reservados. O código está público para consulta, como portfólio: copiar, usar ou vender depende de autorização por escrito. Veja [LICENSE](LICENSE).
