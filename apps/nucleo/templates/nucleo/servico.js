@@ -9,7 +9,9 @@ self.addEventListener("install", (evento) => {
 });
 
 self.addEventListener("activate", (evento) => {
-  const velhas = (nomes) => nomes.filter((n) => n !== CAIXA).map((n) => caches.delete(n));
+  // Só as nossas: outros sistemas no mesmo domínio também guardam arquivos aqui.
+  const nossa = (n) => n.startsWith("financeiro-") && n !== CAIXA;
+  const velhas = (nomes) => nomes.filter(nossa).map((n) => caches.delete(n));
   evento.waitUntil(caches.keys().then((n) => Promise.all(velhas(n))).then(() => self.clients.claim()));
 });
 

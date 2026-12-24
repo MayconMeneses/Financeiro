@@ -15,6 +15,10 @@ HTTPS = ligado("FIN_HTTPS")
 ALLOWED_HOSTS = lista("FIN_ENDERECOS", "localhost,127.0.0.1")
 CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in ALLOWED_HOSTS] if HTTPS else []
 
+# Caminho quando o sistema divide o domínio com outros sites, como "/financas". Vazio: a raiz.
+_caminho = ler("FIN_PREFIXO", "").strip("/")
+PREFIXO = f"/{_caminho}" if _caminho else ""
+FORCE_SCRIPT_NAME = PREFIXO or None
 # Exigido no primeiro cadastro quando o sistema está exposto na internet.
 CODIGO_INSTALACAO = ler("FIN_CODIGO_INSTALACAO", "")
 if HTTPS and not CODIGO_INSTALACAO:
@@ -120,12 +124,15 @@ SESSION_ENGINE = "apps.contas.sessoes"
 SESSION_COOKIE_AGE = int(timedelta(hours=12).total_seconds())
 SESSAO_INATIVIDADE = timedelta(minutes=30)
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+# "__Host-" exige o caminho "/". Em domínio dividido, o cookie só vai para o nosso caminho.
+_MARCA = "__Secure-" if PREFIXO else "__Host-"
+SESSION_COOKIE_PATH = CSRF_COOKIE_PATH = f"{PREFIXO}/"
 # Cookies de localhost valem para todas as portas: o nome separa os ambientes.
-SESSION_COOKIE_NAME = "__Host-sessao" if HTTPS else f"fin_sessao_{AMBIENTE}"
+SESSION_COOKIE_NAME = f"{_MARCA}sessao" if HTTPS else f"fin_sessao_{AMBIENTE}"
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_SECURE = HTTPS
-CSRF_COOKIE_NAME = "__Host-csrf" if HTTPS else f"fin_csrf_{AMBIENTE}"
+CSRF_COOKIE_NAME = f"{_MARCA}csrf" if HTTPS else f"fin_csrf_{AMBIENTE}"
 CSRF_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SECURE = HTTPS
@@ -134,7 +141,8 @@ MESSAGE_STORAGE = "django.contrib.messages.storage.session.SessionStorage"
 
 # --- Transporte e cabeçalhos ---
 SECURE_SSL_REDIRECT = HTTPS
-SECURE_HSTS_SECONDS = 31_536_000 if HTTPS else 0
+# Vale para o domínio inteiro: quando ele é dividido, quem decide é o servidor web.
+SECURE_HSTS_SECONDS = 31_536_000 if HTTPS and not PREFIXO else 0
 SECURE_REFERRER_POLICY = "same-origin"
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"

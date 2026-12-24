@@ -100,6 +100,15 @@
 <p>O sistema nunca pede senha de banco ou de cartão, CVV, PIN ou token. Ele também não move dinheiro: tudo o que você registra aqui precisa ser feito no banco por você.</p>
 
 <h2 id="aplicativo">Usar como aplicativo</h2>
+{% if na_internet %}
+<ul>
+  <li><strong>Android:</strong> abra o sistema no Chrome, toque no menu de três pontos e escolha “Adicionar à tela inicial” ou “Instalar app”.</li>
+  <li><strong>iPhone:</strong> abra no Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”.</li>
+  <li><strong>Computador:</strong> no Edge ou no Chrome, escolha “Instalar” na barra de endereço.</li>
+</ul>
+<p>O aplicativo precisa de internet e pede sua senha de novo depois de 30 minutos parado.</p>
+{% else %}
 <p>Neste computador, abra o sistema no Edge ou no Chrome e escolha “Instalar” na barra de endereço. Ele ganha uma janela e um ícone próprios, mas ainda depende do <code>iniciar.cmd</code> aberto.</p>
+{% endif %}
 <p>No celular, isso só será possível quando o sistema estiver em uma hospedagem com conexão segura.</p>
 {% endblock %}

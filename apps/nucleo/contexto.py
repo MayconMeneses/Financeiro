@@ -1,3 +1,5 @@
+from django.conf import settings
+
 from config.ambiente import AMBIENTE
 
 AVISOS = {
@@ -7,5 +9,5 @@ AVISOS = {
 }
 
 
-def ambiente(request) -> dict[str, str]:
-    return {"aviso_ambiente": AVISOS.get(AMBIENTE, "")}
+def ambiente(request) -> dict[str, str | bool]:
+    return {"aviso_ambiente": AVISOS.get(AMBIENTE, ""), "na_internet": settings.HTTPS}

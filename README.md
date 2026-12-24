@@ -39,7 +39,7 @@ No celular:
 - Senhas com Argon2id, limite de tentativas, sessões que expiram e códigos de recuperação de uso único.
 - Toda consulta é filtrada pelo dono do registro, com testes que tentam acessar dados de outra pessoa em todas as rotas.
 - Comprovantes e cópias de segurança cifrados com AES-256-GCM. As cópias são restauradas em teste toda semana.
-- O sistema responde só no próprio computador e nunca pede senha de banco, CVV ou número completo de cartão.
+- No Windows, responde só no próprio computador. Em servidor, exige HTTPS e um código para criar a conta. Nunca pede senha de banco, CVV ou número completo de cartão.
 - **Este repositório não contém dados, senhas nem chaves.** Eles são gerados na instalação e ficam fora da pasta do código.
 
 Detalhes em [docs/seguranca.md](docs/seguranca.md).
@@ -54,7 +54,7 @@ Dê dois cliques em `iniciar.cmd` e abra <http://localhost:8400>. A janela preci
 | Demonstração | `iniciar.cmd demo` | `localhost:8401` | Fictícios |
 | Desenvolvimento | `iniciar.cmd dev` | `localhost:8402` | Fictícios |
 
-Cada ambiente tem banco, senhas e contas separados. O sistema só responde neste computador.
+Cada ambiente tem banco, senhas e contas separados. Para usar no celular, veja [como colocar em um servidor](docs/administracao.md#colocar-em-um-servidor).
 
 ## Documentos
 

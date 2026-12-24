@@ -13,7 +13,12 @@ from tests.conftest import entrar
 pytestmark = pytest.mark.django_db
 AJUDA = settings.BASE_DIR / "apps/nucleo/templates/nucleo/ajuda.html"
 # Botões do navegador, fora do sistema.
-DO_NAVEGADOR = {"Instalar"}
+DO_NAVEGADOR = {
+    "Instalar",
+    "Adicionar à tela inicial",
+    "Adicionar à Tela de Início",
+    "Instalar app",
+}
 
 
 def _textos_do_sistema() -> str:

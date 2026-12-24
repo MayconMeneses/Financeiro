@@ -1,9 +1,14 @@
 {% extends "nucleo/base.html" %}
-{% block titulo %}Sistema fechado{% endblock %}
+{% block titulo %}{% if na_internet %}Sem conexão{% else %}Sistema fechado{% endif %}{% endblock %}
 {% block largura %}texto{% endblock %}
 {% block conteudo %}
+{% if na_internet %}
+<h1>Sem conexão com o sistema</h1>
+<p class="entrada">Confira sua internet e tente de novo. Se ela estiver funcionando, espere alguns minutos: o sistema pode estar sendo atualizado.</p>
+{% else %}
 <h1>O sistema está fechado</h1>
 <p class="entrada">Abra o <code>iniciar.cmd</code>, espere a janela mostrar o endereço e tente de novo.</p>
+{% endif %}
 <p>Se você estava gravando algo, confira se foi salvo antes de repetir.</p>
 <p><a class="botao" href="{% url 'nucleo:inicio' %}">Tentar de novo</a></p>
 {% endblock %}

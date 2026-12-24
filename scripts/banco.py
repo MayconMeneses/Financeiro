@@ -11,13 +11,16 @@ import subprocess
 import sys
 from pathlib import Path
 
+NO_WINDOWS = os.name == "nt"
+SEM_JANELA = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 BIN = Path(os.environ.get("FIN_PG_BIN", r"C:\Program Files\PostgreSQL\18\bin"))
 RAIZ = Path(os.environ.get("FIN_DADOS", r"C:\FinanceiroDados"))
 CLUSTER = RAIZ / "banco"
 SEGREDOS = RAIZ / "segredos"
 LOGS = RAIZ / "logs"
 PORTA = os.environ.get("FIN_BANCO_PORTA", "5434")
-AMBIENTES = ("real", "dev", "demo", "teste")
+# Um servidor só precisa do ambiente real.
+AMBIENTES = tuple(os.environ.get("FIN_AMBIENTES", "real,dev,demo,teste").split(","))
 # Um banco por parte da suíte, para rodarem ao mesmo tempo sem se misturar.
 BANCOS_DE_TESTE = ("financeiro_teste", "financeiro_teste_2", "financeiro_teste_3")
 
@@ -32,15 +35,22 @@ maintenance_work_mem = 32MB
 max_wal_size = 256MB
 password_encryption = 'scram-sha-256'
 timezone = 'America/Sao_Paulo'
-"""
+""" + ("" if NO_WINDOWS else "unix_socket_directories = ''\n")
+
+
+def executavel(programa: str) -> str:
+    return str(BIN / (f"{programa}.exe" if NO_WINDOWS else programa))
 
 
 def pg(programa: str, *args: str, **kw) -> subprocess.CompletedProcess:
-    return subprocess.run([str(BIN / f"{programa}.exe"), *args], check=kw.pop("check", True), **kw)
+    return subprocess.run([executavel(programa), *args], check=kw.pop("check", True), **kw)
 
 
 def restringir_pasta() -> None:
     """Remove a herança de C:\\, que daria acesso a qualquer usuário da máquina."""
+    if not NO_WINDOWS:
+        RAIZ.chmod(0o700)
+        return
     subprocess.run(
         ["icacls", str(RAIZ), "/inheritance:r", "/grant:r", f"{getpass.getuser()}:(OI)(CI)F",
          "/grant:r", "*S-1-5-18:(OI)(CI)F"],
@@ -60,7 +70,7 @@ def iniciar() -> None:
     pg(
         "pg_ctl", "start", "-w", "-D", str(CLUSTER), "-l", str(LOGS / "postgres.log"),
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        creationflags=subprocess.CREATE_NO_WINDOW,
+        creationflags=SEM_JANELA,
     )  # fmt: skip
 
 
@@ -152,7 +162,8 @@ def preparar() -> None:
     for nome in AMBIENTES:
         criar_ambiente(nome)
         completar_segredos(nome)
-    criar_bancos_de_teste()
+    if "teste" in AMBIENTES:
+        criar_bancos_de_teste()
 
 
 def estado() -> None:

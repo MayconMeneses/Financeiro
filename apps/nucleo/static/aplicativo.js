@@ -1,4 +1,6 @@
 // Permite instalar como aplicativo e avisar quando o sistema está fechado.
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/servico.js").catch(() => {});
+// O endereço parte do manifesto, porque o sistema pode não estar na raiz do domínio.
+const manifesto = document.querySelector("link[rel=manifest]");
+if ("serviceWorker" in navigator && manifesto) {
+  navigator.serviceWorker.register(new URL("servico.js", manifesto.href)).catch(() => {});
 }

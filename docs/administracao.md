@@ -93,6 +93,19 @@ Uma vez por mês, leve uma cópia nova para fora do computador. A cada três mes
 | Tela de erro com um código | Procure o código em `aplicacao-real.log` |
 | Dados errados ou sumidos | Não lance mais nada. Veja [recuperacao.md](recuperacao.md) |
 
-## Colocar em uma hospedagem
+## Colocar em um servidor
 
-Não está configurado: hoje o sistema só responde neste computador, por escolha de segurança. Para usá-lo fora de casa ou no celular são necessários servidor, domínio e certificado HTTPS. O `iniciar.cmd` não serve para isso, e a porta 8400 não deve ser aberta no roteador.
+No Windows, o sistema só responde no próprio computador, e a porta 8400 não deve ser aberta no roteador. Para usar no celular ou fora de casa, use o `Dockerfile` em um servidor Linux, atrás de um servidor web com HTTPS.
+
+| Variável do contêiner | Valor |
+|---|---|
+| `FIN_HTTPS` | `1` |
+| `FIN_ENDERECOS` | O domínio, como `exemplo.com` |
+| `FIN_PREFIXO` | O caminho, se o domínio for dividido com outros sites, como `/financas`. Vazio para usar a raiz |
+| `FIN_CODIGO_INSTALACAO` | Um código longo e aleatório, pedido para criar a conta |
+
+- Guarde `/dados` em um volume. Ali ficam o banco, as chaves e as cópias.
+- Publique a porta 8400 só em `127.0.0.1`. O servidor web precisa enviar `X-Forwarded-For` e `X-Forwarded-Proto` e manter o caminho no endereço.
+- Construa a imagem com `--build-arg VERSAO=<commit>`. Quando a versão muda, o contêiner copia os dados, testa a cópia e atualiza o banco antes de abrir.
+- Em domínio dividido, o HSTS fica por conta do servidor web. Um subdomínio próprio isola melhor o sistema dos outros sites.
+- As cópias ficam no mesmo servidor. Baixe uma de vez em quando.

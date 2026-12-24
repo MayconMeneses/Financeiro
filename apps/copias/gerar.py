@@ -41,10 +41,10 @@ def programa(ambiente: str, nome: str, *args: str, **kw) -> subprocess.Popen:
     """Programa do PostgreSQL com o papel dono. A senha vai pelo ambiente, não pelo comando."""
     dono = pastas.ler_segredos(ambiente, dono=True)
     return subprocess.Popen(  # noqa: S603 - programa fixo, sem entrada do usuário
-        [str(banco.BIN / f"{nome}.exe"), "-h", "127.0.0.1", "-p", banco.PORTA,
+        [banco.executavel(nome), "-h", "127.0.0.1", "-p", banco.PORTA,
          "-U", dono["FIN_DONO_USUARIO"], *args],
         env={**os.environ, "PGPASSWORD": dono["FIN_DONO_SENHA"]},
-        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        creationflags=banco.SEM_JANELA,
         **kw,
     )  # fmt: skip
 

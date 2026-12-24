@@ -2,6 +2,7 @@
 
 from hashlib import sha256
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
@@ -28,9 +29,9 @@ def manifesto(request):
         "short_name": "Financeiro",
         "description": "Sistema privado de gestão financeira pessoal.",
         "lang": "pt-BR",
-        "id": "/",
+        "id": reverse("nucleo:inicio"),
         "start_url": reverse("nucleo:inicio"),
-        "scope": "/",
+        "scope": reverse("nucleo:inicio"),
         "display": "standalone",
         "background_color": "#ffffff",
         "theme_color": "#12443f",
@@ -41,7 +42,7 @@ def manifesto(request):
 
 def _aviso() -> str:
     # Sem a requisição: esta página fica guardada no navegador e não pode ter dados da conta.
-    return render_to_string("nucleo/sem_conexao.html")
+    return render_to_string("nucleo/sem_conexao.html", {"na_internet": settings.HTTPS})
 
 
 @login_not_required

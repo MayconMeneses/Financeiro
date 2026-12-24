@@ -1,0 +1,13 @@
+.git*
+.venv
+**/__pycache__
+.*_cache
+estaticos_coletados
+docs
+tests
+*.cmd
+*.env
+*.dump
+*.fincopia
+*.log
+*.zip
