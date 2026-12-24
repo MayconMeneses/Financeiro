@@ -1,0 +1,9 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}Alertas{% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><h1>Alertas</h1><a class="secundario" href="{% url 'alertas:configurar' %}">Configurar</a></div>
+{% if urgentes %}<section class="painel alerta"><h2>Precisam de atenção</h2><ul class="linhas">{% for a in urgentes %}<li><a href="{{ a.url }}">{{ a.texto }}</a><span>{{ a.tipo.label }}</span></li>{% endfor %}</ul></section>{% endif %}
+{% if outros %}<section class="painel"><h2>Para acompanhar</h2><ul class="linhas">{% for a in outros %}<li><a href="{{ a.url }}">{{ a.texto }}</a><span>{{ a.tipo.label }}</span></li>{% endfor %}</ul></section>{% endif %}
+{% if not urgentes and not outros %}<section class="painel"><p>Nenhum alerta agora.</p></section>{% endif %}
+{% if desligados %}<p class="ajuda">{{ desligados }} tipo{{ desligados|pluralize }} de alerta desligado{{ desligados|pluralize }}.</p>{% endif %}
+{% endblock %}

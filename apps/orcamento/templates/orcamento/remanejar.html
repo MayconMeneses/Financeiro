@@ -1,0 +1,14 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}Remanejar para {{ categoria }}{% endblock %}
+{% block largura %}texto{% endblock %}
+{% block conteudo %}
+<h1>De onde tirar para {{ categoria }}</h1>
+{% if not excesso %}<p>{{ categoria }} está dentro do orçamento. Não há nada para remanejar.</p>
+{% elif not cortes %}<p>Faltam <strong class="acima">{{ excesso|reais }}</strong>, e nenhuma categoria não essencial tem folga. As essenciais não entram na sugestão.</p>
+{% else %}<p>{{ categoria }} passou <strong class="acima">{{ excesso|reais }}</strong>. Esta é uma sugestão, usando a folga de categorias não essenciais. Nada muda sem a sua aprovação.</p>
+<section class="painel"><ul class="linhas">{% for i, corte, novo in cortes %}<li><span>{{ i.categoria }}: de {{ i.linha.orcado|reais }} para {{ novo|reais }}</span><strong>− {{ corte|reais }}</strong></li>{% endfor %}</ul>
+{% if faltam %}<p>Mesmo assim, <strong class="acima">{{ faltam|reais }}</strong> continuam acima do limite.</p>{% endif %}<p class="ajuda">Vale só neste mês. No próximo volta o orçamento anterior.</p></section>
+<form method="post">{% csrf_token %}<input type="hidden" name="visto" value="{{ visto }}"><div class="acoes"><button class="botao">Aplicar neste mês</button><a class="secundario" href="{% url 'orcamento:quadro' %}">Manter como está</a></div></form>{% endif %}
+{% if not cortes %}<div class="acoes"><a class="secundario" href="{% url 'orcamento:quadro' %}">Voltar</a></div>{% endif %}
+{% endblock %}

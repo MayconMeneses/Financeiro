@@ -1,0 +1,10 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}Chave de recuperação{% endblock %}
+{% block largura %}estreita{% endblock %}
+{% block conteudo %}
+<h1>Guarde esta chave</h1>
+<p class="entrada">Sem ela, <strong>nenhuma cópia abre em outro computador.</strong> Com ela e uma cópia, qualquer pessoa vê seus dados.</p>
+<p class="codigos"><code>{{ valor }}</code></p>
+<p>Anote em papel ou em um gerenciador de senhas, longe das cópias. A mesma chave vale para todas elas.</p>
+<p><a class="botao" href="{% url 'copias:lista' %}">Já guardei a chave</a></p>
+{% endblock %}

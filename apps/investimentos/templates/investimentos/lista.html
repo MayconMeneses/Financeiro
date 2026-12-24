@@ -1,0 +1,12 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}Investimentos{% endblock %}
+{% block conteudo %}
+<h1>Dinheiro guardado</h1>
+{% include "reservas/abas.html" with aba="investimentos" %}
+<dl class="numeros"><div><dt>Total informado</dt><dd>{{ total|reais }}</dd></div><div><dt>Resgate no mesmo dia</dt><dd>{{ resgatavel|reais }}</dd></div>{% if sem_liquidez %}<div><dt>Sem prazo de resgate informado</dt><dd>{{ sem_liquidez|reais }}</dd></div>{% endif %}</dl>
+<p class="ajuda">Os saldos são os que você informou. O sistema não consulta bancos nem calcula rendimentos.</p>
+<div class="acoes"><a class="botao" href="{% url 'investimentos:novo' %}">Nova caixinha ou investimento</a></div>
+<section class="painel"><h2>Caixinhas e investimentos</h2>{% if ativos %}<ul class="linhas">{% for i in ativos %}<li><div><a href="{% url 'investimentos:detalhe' i.pk %}">{{ i }}</a><p class="ajuda">{{ i.get_tipo_display }}{% if i.instituicao %} · {{ i.instituicao }}{% endif %}{% if i.cofre %} · {{ i.cofre }}{% endif %}{% if i.ultimo %} · atualizado em {{ i.ultimo.data|date:"d/m/Y" }}{% endif %}</p></div><strong>{{ i.saldo|reais }}</strong></li>{% endfor %}</ul>{% else %}<p>Nenhum investimento cadastrado.</p>{% endif %}</section>
+{% if encerrados %}<section class="painel"><h2>Encerrados</h2><ul class="linhas">{% for i in encerrados %}<li><a href="{% url 'investimentos:detalhe' i.pk %}">{{ i }}</a><span>{{ i.encerrado_em|date:"d/m/Y" }}</span></li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

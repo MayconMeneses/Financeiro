@@ -1,0 +1,105 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}Ajuda{% endblock %}
+{% block descricao %}Como usar o sistema, do primeiro acesso ao fechamento do mês.{% endblock %}
+{% block largura %}texto{% endblock %}
+{% block conteudo %}
+<h1>Ajuda</h1>
+<p class="entrada">Como usar o sistema, do primeiro acesso ao fechamento do mês.</p>
+<nav aria-label="Assuntos da ajuda">
+  <ul>
+    <li><a href="#comecar">Começar</a></li>
+    <li><a href="#livre">Quanto posso gastar</a></li>
+    <li><a href="#dia">No dia a dia</a></li>
+    <li><a href="#cartoes">Cartões e parcelas</a></li>
+    <li><a href="#guardar">Orçamento e dinheiro guardado</a></li>
+    <li><a href="#familia">Contas divididas</a></li>
+    <li><a href="#arquivos">Relatórios e importação</a></li>
+    <li><a href="#corrigir">Corrigir um erro</a></li>
+    <li><a href="#seguranca">Senha e cópias de segurança</a></li>
+    <li><a href="#aplicativo">Usar como aplicativo</a></li>
+  </ul>
+</nav>
+
+<h2 id="comecar">Começar</h2>
+<ol>
+  <li>Crie sua conta e anote os códigos de recuperação. São eles que devolvem o acesso se você esquecer a senha.</li>
+  <li>Informe em <a href="{% url 'caixa:configurar' %}">Saldo e metas</a> quanto dinheiro você tem, somando contas e dinheiro em mãos. Não inclua limite de cartão.</li>
+  <li>Em <a href="{% url 'cartoes:lista' %}">Cartões</a>, use “Cadastrar Inter e Nubank” ou cadastre os seus.</li>
+  <li>Em <a href="{% url 'cartoes:parcelamentos' %}">Parcelamentos existentes</a>, inclua o que já estava parcelado. Só as parcelas que faltam entram nas faturas.</li>
+  <li>Cadastre em <a href="{% url 'recorrencias:lista' %}">Recorrências</a> as contas que se repetem, como internet e academia.</li>
+  <li>Registre em <a href="{% url 'receitas:lista' %}">Receitas</a> o próximo recebimento que você espera.</li>
+  <li>Em <a href="{% url 'copias:lista' %}">Cópias de segurança</a>, anote a chave de recuperação e leve uma cópia para fora do computador.</li>
+</ol>
+
+<h2 id="livre">Quanto posso gastar</h2>
+<p>O <strong>Livre para gastar</strong>, no Início, é o seu saldo menos tudo o que já tem destino:</p>
+<ul>
+  <li>contas atrasadas e as que vencem até o próximo recebimento;</li>
+  <li>faturas fechadas e atuais dos cartões;</li>
+  <li>o que falta gastar do orçamento essencial;</li>
+  <li>o que está reservado e o que você planejou guardar neste mês.</li>
+</ul>
+<p>Uma receita prevista só entra na conta depois de recebida. Sem recebimento previsto, o cálculo cobre os próximos 30 dias. Toque em “Como chegamos a esse valor” para ver cada parte.</p>
+<p><strong>Vermelho</strong> quer dizer que algo passou do limite, venceu ou deu errado. O valor que passou aparece sempre escrito ao lado.</p>
+
+<h2 id="dia">No dia a dia</h2>
+<h3>Uma conta para pagar</h3>
+<p>Em <a href="{% url 'despesas:lista' %}">Despesas</a>, use “Adicionar despesa”. O saldo só muda quando você registra o pagamento. Se já pagou, marque “Já está paga”.</p>
+<h3>Paguei menos que o previsto</h3>
+<p>O sistema pergunta o que aconteceu. “Ainda falta pagar o restante” mantém a diferença pendente. “A conta foi quitada por este valor” transforma a diferença em economia.</p>
+<h3>Um recebimento</h3>
+<p>Em <a href="{% url 'receitas:lista' %}">Receitas</a>, registre a previsão e, quando o dinheiro cair, use “Receber”. Se já caiu, marque “Já recebi este valor”.</p>
+<h3>A conta se repete, mas o valor muda</h3>
+<p>Na recorrência, marque “O valor muda a cada vez” e ajuste a conta do mês quando ela chegar.</p>
+
+<h2 id="cartoes">Cartões e parcelas</h2>
+<ul>
+  <li><strong>Compra no crédito:</strong> registre em “Nova compra”, nunca como despesa. O saldo não muda na hora, mas o valor da fatura atual já sai do dinheiro livre.</li>
+  <li><strong>Pagar a fatura:</strong> abra a fatura e use “Registrar pagamento”. O saldo cai e nenhuma despesa nova é criada, para nada contar duas vezes.</li>
+  <li><strong>Fatura que já estava em andamento:</strong> use “Incluir valor, juros ou crédito” e escolha “Compras não detalhadas”.</li>
+  <li><strong>Compra em outra fatura:</strong> se o banco lançou em um mês diferente, mude a “Primeira fatura” nos detalhes da compra.</li>
+  <li><strong>Antecipar parcelas:</strong> consulte o valor no aplicativo do banco, abra a compra e use “Simular antecipação”. Simular não registra nada. Confirme só depois de antecipar no banco.</li>
+</ul>
+
+<h2 id="guardar">Orçamento e dinheiro guardado</h2>
+<ul>
+  <li><strong><a href="{% url 'orcamento:quadro' %}">Orçamento</a>:</strong> defina um limite por mês para cada categoria. Se passar, use “Ver de onde tirar”. Nada muda sem a sua aprovação.</li>
+  <li><strong>Categorias essenciais:</strong> escolha em <a href="{% url 'categorias:lista' %}">Categorias</a>. Elas definem a meta da reserva de emergência.</li>
+  <li><strong><a href="{% url 'planejamento:guardar' %}">Valor a guardar</a>:</strong> acompanha a sobra. Quando falta para as contas, ele diminui sozinho, avisa você e pode ser desfeito.</li>
+  <li><strong><a href="{% url 'reservas:painel' %}">Reserva e objetivos</a>:</strong> o valor guardado continua no saldo, mas deixa de ser livre para gastar.</li>
+  <li><strong><a href="{% url 'investimentos:lista' %}">Caixinhas e investimentos</a>:</strong> registre o que você já moveu no banco. O valor sai do saldo e segue no total que você tem. Os rendimentos são os que você informar.</li>
+  <li><strong><a href="{% url 'sobras:lista' %}">Sobras</a>:</strong> escolha o destino da economia de contas quitadas por menos. Ela já faz parte do saldo; dar um destino não cria dinheiro novo.</li>
+</ul>
+
+<h2 id="familia">Contas divididas</h2>
+<ul>
+  <li><strong>Você pagou e alguém devolve uma parte:</strong> abra a despesa ou a compra e use “Dividir com alguém”. O saldo só sobe quando você registrar o reembolso.</li>
+  <li><strong>Outra pessoa pagou:</strong> em <a href="{% url 'familia:painel' %}">Família</a>, use “Conta paga por outra pessoa”. Só a sua parte vira uma conta.</li>
+</ul>
+
+<h2 id="arquivos">Relatórios e importação</h2>
+<p>Os <a href="{% url 'relatorios:lista' %}">relatórios</a> podem ser filtrados e baixados em PDF, Excel ou CSV.</p>
+<p>Para trazer um extrato ou uma fatura, baixe o arquivo no aplicativo do banco e abra <a href="{% url 'importacao:lista' %}">Importar arquivo</a>. Confira as colunas e a prévia: o que parece repetido vem sinalizado, e nada é gravado antes da sua confirmação. CSV e Excel funcionam melhor que PDF.</p>
+
+<h2 id="corrigir">Corrigir um erro</h2>
+<ul>
+  <li><strong>Dado errado:</strong> abra o lançamento e use “Editar”.</li>
+  <li><strong>Pagamento ou recebimento errado:</strong> abra o lançamento e use “Estornar”. O valor volta, e o registro fica no histórico.</li>
+  <li><strong>Lançamento sem pagamento:</strong> pode ser excluído. Com pagamento, use “Cancelar”: o valor pago volta para o saldo, e o registro fica no histórico.</li>
+  <li><strong>Saldo diferente do banco:</strong> procure um lançamento que falta ou sobra. Se o erro está no começo, corrija o valor inicial em <a href="{% url 'caixa:configurar' %}">Saldo e metas</a>.</li>
+</ul>
+
+<h2 id="seguranca">Senha e cópias de segurança</h2>
+<ul>
+  <li><strong>Esqueci a senha:</strong> na entrada, use “Esqueci a senha” com um dos códigos de recuperação. Cada código vale uma vez.</li>
+  <li><strong>Acesso estranho:</strong> em <a href="{% url 'contas:seguranca' %}">Segurança</a>, encerre o acesso e troque a senha.</li>
+  <li><strong>Cópias:</strong> são feitas sozinhas com o sistema aberto. Para voltar a uma delas, feche o sistema e abra <code>restaurar.cmd</code>.</li>
+  <li><strong>Se o computador quebrar:</strong> você vai precisar do programa, de uma cópia e da chave, todos guardados fora dele.</li>
+  <li><strong>Levar ou apagar seus dados:</strong> em <a href="{% url 'dados:dados' %}">Seus dados</a>.</li>
+</ul>
+<p>O sistema nunca pede senha de banco ou de cartão, CVV, PIN ou token. Ele também não move dinheiro: tudo o que você registra aqui precisa ser feito no banco por você.</p>
+
+<h2 id="aplicativo">Usar como aplicativo</h2>
+<p>Neste computador, abra o sistema no Edge ou no Chrome e escolha “Instalar” na barra de endereço. Ele ganha uma janela e um ícone próprios, mas ainda depende do <code>iniciar.cmd</code> aberto.</p>
+<p>No celular, isso só será possível quando o sistema estiver em uma hospedagem com conexão segura.</p>
+{% endblock %}

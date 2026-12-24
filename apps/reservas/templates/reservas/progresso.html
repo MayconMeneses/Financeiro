@@ -1,0 +1,2 @@
+{% load financas %}{% if g.meta %}<progress max="100" value="{{ g.percentual }}" aria-label="{{ g.cofre }}: {{ g.percentual }}% da meta"></progress>
+<p>{{ g.total|reais }} de {{ g.meta|reais }} ({{ g.percentual }}%). {% if g.restante %}Faltam {{ g.restante|reais }}.{% else %}Meta alcançada.{% endif %}</p>{% else %}<p>{{ g.total|reais }} guardados.</p>{% endif %}

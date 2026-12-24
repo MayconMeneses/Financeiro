@@ -1,0 +1,11 @@
+Django>=5.2.20,<5.3
+psycopg[binary]>=3.3,<4
+argon2-cffi>=25.1
+whitenoise>=6.12
+waitress>=3.0.2
+tzdata
+cryptography>=50
+openpyxl
+defusedxml
+reportlab
+pypdf

@@ -1,0 +1,14 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}Valor a guardar{% endblock %}
+{% block conteudo %}
+<h1>Planejamento</h1>
+{% include "planejamento/abas.html" with aba="guardar" %}
+<dl class="numeros"><div><dt>Planejado para guardar neste mês</dt><dd>{{ plano.valor|reais }}</dd></div>{% if guardado_no_mes %}<div><dt>Já guardado neste mês</dt><dd>{{ guardado_no_mes|reais }}</dd></div>{% endif %}<div><dt>Sobra depois das contas</dt><dd{% if livre.total < 0 %} class="acima"{% endif %}>{{ livre.total|reais }}</dd></div><div><dt>Livre para gastar</dt><dd{% if para_gastar < 0 %} class="acima"{% endif %}>{{ para_gastar|reais }}</dd></div></dl>
+{% if falta_no_plano and livre.total >= 0 %}<p class="acima">O valor fixado passa da sobra em {{ falta_no_plano|reais }}.</p>{% endif %}
+<p>{% if plano.automatico %}O valor acompanha {{ config.percentual_guardar }}% da sobra, com meta mínima de {{ config.meta_guardar|reais }}. Ele só diminui quando a sobra não o cobre.{% else %}O valor está fixo neste mês porque você desfez um ajuste.{% endif %} <a href="{% url 'caixa:configurar' %}">Mudar percentual ou meta</a></p>
+{% if plano_pela_sobra is not None %}<p>O valor a guardar foi calculado quando a sobra era maior. Pela sobra de agora, seriam {{ plano_pela_sobra|reais }}. <a href="{% url 'planejamento:recalcular' %}">Recalcular</a></p>{% endif %}
+<p class="ajuda">É um planejamento. Nenhum dinheiro é movido no banco. <a href="{% url 'reservas:painel' %}">Guardar na reserva ou em um objetivo</a></p>
+<div class="acoes">{% if pode_desfazer %}<a class="secundario" href="{% url 'planejamento:desfazer' ultimo_ajuste.pk %}">Desfazer último ajuste</a>{% endif %}{% if not plano.automatico %}<a class="secundario" href="{% url 'planejamento:religar' %}">Religar o automático</a>{% endif %}<a class="secundario" href="{% url 'planejamento:recalcular' %}">Recalcular pela sobra atual</a></div>
+<section class="painel"><h2>Histórico do mês</h2>{% if ajustes %}<ul class="linhas">{% for a in ajustes %}<li><span>{{ a.criado_em|date:"d/m/Y H:i" }} · {{ a.get_motivo_display }}. Sobra: {{ a.sobra|reais }}</span><strong>{{ a.anterior|reais }} → {{ a.novo|reais }}</strong></li>{% endfor %}</ul>{% else %}<p>Nenhum ajuste neste mês.</p>{% endif %}</section>
+{% endblock %}

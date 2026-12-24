@@ -1,0 +1,4 @@
+{% load financas %}<dl class="numeros">
+{% for i in resumo.itens %}<div><dt>{{ i.nome }}: {{ i.quantas }}</dt><dd>{{ i.soma|reais }}</dd></div>{% endfor %}
+<div><dt>Não serão importadas</dt><dd>{{ resumo.fora }}</dd></div>
+</dl>

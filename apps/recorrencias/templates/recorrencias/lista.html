@@ -1,0 +1,11 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}Recorrências{% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><h1>Recorrências</h1><a class="botao" href="{% url 'recorrencias:nova' %}">Nova recorrência</a></div>
+<p class="entrada">As contas dos próximos 60 dias entram sozinhas nas despesas, como pendentes. No cartão, a compra entra na fatura quando a data chega.</p>
+<section class="painel"><h2>Ativas</h2>
+{% if ativas %}<ul class="linhas">{% for r in ativas %}<li><div><strong>{{ r.descricao }}</strong><p class="ajuda">{{ r.get_frequencia_display }}{% if r.intervalo_dias and r.frequencia == 'personalizada' %} ({{ r.intervalo_dias }}){% endif %} · {{ r.categoria }}{% if r.cartao %} · cartão {{ r.cartao }}{% endif %}{% if r.termina_em %} · até {{ r.termina_em|date:"d/m/Y" }}{% endif %}</p></div><strong>{{ r.valor|reais }}{% if r.valor_estimado %} <span class="opcional">(estimado)</span>{% endif %}</strong><span class="acoes"><a href="{% url 'recorrencias:valor' r.pk %}" aria-label="Alterar valor de {{ r.descricao }}">Alterar valor</a><a href="{% url 'recorrencias:encerrar' r.pk %}" aria-label="Encerrar {{ r.descricao }}">Encerrar</a></span></li>{% endfor %}</ul>
+{% else %}<p>Nenhuma conta se repete ainda. Cadastre internet, academia ou assinaturas.</p>{% endif %}</section>
+{% if encerradas %}<section class="painel"><h2>Encerradas</h2><ul class="linhas">{% for r in encerradas %}<li><span>{{ r.descricao }}</span><span>{{ r.valor|reais }}</span></li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

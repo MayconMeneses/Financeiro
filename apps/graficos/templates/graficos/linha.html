@@ -1,0 +1,7 @@
+<svg viewBox="0 0 280 168" role="img" aria-label="{{ g.titulo }}. Os valores estão na tabela abaixo.">
+  {% for guia in d.guias %}<line class="{% if guia.zero %}zero{% else %}guia{% endif %}" x1="4" x2="276" y1="{{ guia.y }}" y2="{{ guia.y }}"/>{% if not guia.zero %}<text class="valor" x="4" y="{{ guia.y|add:'-4' }}">{{ guia.texto }}</text>{% endif %}{% endfor %}
+  <polyline class="traco" points="{{ d.caminho }}"/>
+  {% for p in d.pontos %}<g class="alvo"><title>{{ p.dica }}</title><circle class="area" cx="{{ p.x }}" cy="{{ p.y }}" r="12"/>
+    {% if p.marca %}<circle class="ponto {% if p.negativo %}estouro{% else %}serie-1{% endif %}" cx="{{ p.x }}" cy="{{ p.y }}" r="4"/>{% endif %}
+    {% if p.rotulo %}<text class="{{ p.ancora }}" x="{{ p.x }}" y="162">{{ p.rotulo }}</text>{% endif %}</g>{% endfor %}
+</svg>

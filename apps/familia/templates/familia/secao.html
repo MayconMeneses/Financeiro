@@ -1,0 +1,6 @@
+{% load financas %}
+<section class="painel"><h2>Divisão com outras pessoas</h2>
+{% if divisoes %}{% if not item.cancelada_em %}<dl class="conta"><div><dt>Total da conta</dt><dd>{{ total_da_conta|reais }}</dd></div><div><dt>Parte de outras pessoas</dt><dd>− {{ dos_outros|reais }}</dd></div><div class="total"><dt>Sua parte</dt><dd>{{ minha_parte|reais }}</dd></div></dl>{% endif %}<ul class="linhas">{% for d in divisoes %}<li>{% if d.quem_pagou == "pessoa" %}<span>{{ d.pessoa }} pagou a conta inteira. A parte dela é {{ d.valor|reais }}.</span>{% else %}<a href="{% url 'familia:divisao' d.pk %}">{{ d.pessoa }}: {{ d.valor|reais }}</a><span>{% if d.pendente %}{{ d.pendente|reais }} a receber{% else %}Nada a receber{% endif %}</span>{% endif %}</li>{% endfor %}</ul>
+{% else %}<p>Esta conta é só sua.</p>{% endif %}
+{% if not item.cancelada_em and divisoes.0.quem_pagou != "pessoa" %}<div class="acoes"><a class="secundario" href="{% url dividir item.pk %}">{% if divisoes %}Incluir ou corrigir parte{% else %}Dividir com alguém{% endif %}</a></div>{% endif %}
+</section>

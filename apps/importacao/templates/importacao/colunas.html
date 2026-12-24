@@ -1,0 +1,16 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}Conferir colunas{% endblock %}
+{% block conteudo %}
+<h1>Confira as colunas</h1>
+<p class="entrada">{{ lote.nome }}. Diga onde está cada informação. Já marcamos o que deu para reconhecer.</p>
+{% if lote.aviso %}<p class="mensagem warning">{{ lote.aviso }}</p>{% endif %}
+{% if refazendo %}<p class="mensagem warning">Ler de novo descarta as escolhas que você fez na prévia.</p>{% endif %}
+<section class="painel"><h2>Começo do arquivo</h2>
+<div class="tabela rolavel" tabindex="0" role="region" aria-label="Começo do arquivo"><table>
+<thead><tr><th scope="col">Linha</th>{% for n in titulos %}<th scope="col">Coluna {{ n }}</th>{% endfor %}</tr></thead>
+<tbody>{% for numero, celulas in amostra %}<tr><th scope="row">{{ numero }}</th>{% for c in celulas %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div></section>
+{% if falta_ano %}<p class="mensagem warning">As datas deste arquivo não mostram o ano. Informe abaixo.</p>{% endif %}
+<form method="post" class="pilha" novalidate>{% csrf_token %}{% include "nucleo/formulario.html" %}
+<div class="acoes"><button class="botao">Ver prévia</button><a class="secundario" href="{% url 'importacao:descartar' lote.pk %}">Descartar</a></div></form>
+{% endblock %}

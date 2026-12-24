@@ -1,0 +1,10 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}Registrar recebimento{% endblock %}
+{% block largura %}estreita{% endblock %}
+{% block conteudo %}
+<h1>Registrar recebimento</h1>
+<p class="entrada">{{ item.descricao }}: faltam {{ item.restante|reais }}{% if item.realizado %} de {{ item.previsto|reais }}{% endif %}.</p>
+<form method="post" class="pilha" novalidate>{% csrf_token %}{% include "nucleo/formulario.html" %}
+<div class="acoes"><button class="botao">Registrar recebimento</button><a class="secundario" href="{% url 'receitas:detalhe' item.pk %}">Voltar</a></div></form>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}Fatura {{ fatura.cartao }} {{ fatura.vencimento|date:"m/Y" }}{% endblock %}
+{% block largura %}texto{% endblock %}
+{% block conteudo %}
+<h1>Fatura {{ fatura.cartao }}, {{ fatura.vencimento|date:"F \d\e Y"|lower }}</h1>
+<p><span class="situacao {{ e.situacao }}">{{ e.situacao|fatura }}</span></p>
+<section class="painel"><dl class="conta">
+  <div><dt>Total da fatura</dt><dd>{{ e.total|reais }}</dd></div>
+  {% if e.credito %}<div class="economia"><dt>Crédito da fatura anterior</dt><dd>− {{ e.credito|reais }}</dd></div>{% endif %}
+  <div><dt>Pago</dt><dd>{{ e.pago|reais }}</dd></div>
+  <div class="total"><dt>Falta pagar</dt><dd>{{ e.restante|reais }}</dd></div>
+  {% if e.excedente %}<div class="economia"><dt>Crédito para a próxima</dt><dd>{{ e.excedente|reais }}</dd></div>{% endif %}
+  <div><dt>Fechamento</dt><dd>{{ fatura.fechamento|date:"d/m/Y" }}</dd></div>
+  <div><dt>Vencimento</dt><dd>{{ fatura.vencimento|date:"d/m/Y" }}</dd></div>
+</dl></section>
+<div class="acoes">
+  {% if e.restante %}<a class="botao" href="{% url 'cartoes:fatura_pagar' fatura.pk %}">Registrar pagamento</a>{% endif %}
+  <a class="secundario" href="{% url 'cartoes:fatura_ajustar' fatura.pk %}">Incluir valor, juros ou crédito</a>
+  <a class="secundario" href="{% url 'cartoes:cartao' fatura.cartao_id %}">Ver cartão</a>
+</div>
+<section class="painel"><h2>Compras e parcelas</h2>
+{% if parcelas %}<ul class="linhas">{% for p in parcelas %}<li><div><a href="{% url 'cartoes:compra' p.compra_id %}">{{ p.compra.descricao }}</a><p class="ajuda">{{ p.compra.categoria }}{% if p.compra.data %} · {{ p.compra.data|date:"d/m/Y" }}{% endif %}{% if p.compra.parcelas_total > 1 %} · parcela {{ p.numero }} de {{ p.compra.parcelas_total }}{% endif %}</p></div><strong>{{ p.valor|reais }}</strong></li>{% endfor %}</ul>
+{% else %}<p>Nenhuma compra nesta fatura.</p>{% endif %}</section>
+{% if ajustes %}<section class="painel"><h2>Outros lançamentos</h2><ul class="linhas">{% for a in ajustes %}<li><div><span>{{ a.descricao }}</span><p class="ajuda">{{ a.get_tipo_display }} · {{ a.data|date:"d/m/Y" }}</p></div><strong>{{ a.valor|reais }}</strong>{% if a.antecipacao_id %}<a href="{% url 'cartoes:compra' a.antecipacao.compra_id %}">Ver compra</a>{% else %}<a href="{% url 'cartoes:ajuste_remover' a.pk %}" aria-label="Remover {{ a.descricao }}">Remover</a>{% endif %}</li>{% endfor %}</ul></section>{% endif %}
+<section class="painel"><h2>Pagamentos</h2>
+{% if pagamentos %}<ul class="linhas">{% for p in pagamentos %}<li><span>{{ p.data|date:"d/m/Y" }} · {{ p.movimento.get_forma_display }}</span><strong>{{ p.valor|reais }}</strong>{% if p.estornado %}<span class="situacao cancelada">Estornado</span>{% else %}<a href="{% url 'cartoes:pagamento_estornar' p.pk %}">Estornar</a>{% endif %}</li>{% endfor %}</ul>
+{% else %}<p>Nenhum pagamento registrado.</p>{% endif %}</section>
+{% if e.pago or comprovantes %}{% include "comprovantes/secao.html" with parcela="pagamento_fatura" nome_parte="pagamento" partes=pagamentos %}{% endif %}
+{% endblock %}

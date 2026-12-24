@@ -1,0 +1,10 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}Orçamento de {{ categoria }}{% endblock %}
+{% block largura %}estreita{% endblock %}
+{% block conteudo %}
+<h1>Orçamento de {{ categoria }}</h1>
+<form method="post" class="pilha" novalidate>{% csrf_token %}{% include "nucleo/formulario.html" %}
+<div class="acoes"><button class="botao">Gravar orçamento</button><a class="secundario" href="{{ voltar }}">Voltar</a></div></form>
+{% if versoes %}<section class="painel"><h2>Histórico</h2><ul class="linhas">{% for v in versoes %}<li><span>{% if v.so_este_mes %}Só em{% else %}Desde{% endif %} {{ v.mes|date:"m/Y" }}, gravado em {{ v.criada_em|date:"d/m/Y H:i" }}</span><strong>{% if v.valor is None %}Sem orçamento{% else %}{{ v.valor|reais }}{% endif %}</strong></li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}Planejamento até {{ limite|date:"d/m/Y" }}{% endblock %}
+{% block conteudo %}
+<h1>Planejamento</h1>
+{% include "planejamento/abas.html" with aba="recebimento" %}
+<p class="entrada">{% if por_recebimento %}Até {{ limite|date:"d/m/Y" }}, seu próximo recebimento previsto.{% else %}Sem recebimento previsto: próximos 30 dias, até {{ limite|date:"d/m/Y" }}.{% endif %}</p>
+{% if falta %}<section class="painel alerta"><h2>Faltam {{ falta.deficit|reais }} para fechar</h2>
+<p>Nenhuma conta foi adiada, cancelada ou alterada. As opções abaixo são sugestões, e você decide.</p>
+{% if falta.prioritarias %}<h3>Pague primeiro</h3><ul class="linhas">{% for d in falta.prioritarias %}<li><a href="{% url 'despesas:detalhe' d.pk %}">{{ d.descricao }}</a><span>{% if d.situacao == "atrasada" %}vencida em {% endif %}{{ d.vencimento|date:"d/m" }} · {{ d.restante|reais }}</span></li>{% endfor %}</ul>{% endif %}
+{% if falta.faturas %}<h3>Faturas que pesam na conta</h3><ul class="linhas">{% for e in falta.faturas %}<li><a href="{% url 'cartoes:fatura' e.fatura.pk %}">Fatura {{ e.fatura.cartao }}</a><span>{{ e.fatura.vencimento|date:"d/m" }} · {{ e.restante|reais }}</span></li>{% endfor %}</ul>{% endif %}
+{% if falta.sugestoes %}<h3>O que muda o resultado</h3><ul class="linhas">{% for s in falta.sugestoes %}<li><a href="{{ s.url }}">{{ s.texto }}</a><span>libera {{ s.valor|reais }}; {% if s.deficit_depois %}ainda faltariam {{ s.deficit_depois|reais }}{% else %}as contas fechariam{% endif %}</span></li>{% endfor %}</ul>
+{% if falta.todas_juntas %}<p>Mesmo com todas, faltariam <strong class="acima">{{ falta.todas_juntas|reais }}</strong>. Seria preciso dinheiro novo ou negociar uma fatura ou conta essencial.</p>{% endif %}
+{% else %}<p>Só restam contas essenciais ou vencidas e faturas. Seria preciso dinheiro novo ou negociar o vencimento com quem cobra.</p>{% endif %}
+<p class="ajuda">Atrasar uma conta ou pagar só parte de uma fatura pode gerar multa e juros, que o sistema não calcula.</p></section>{% endif %}
+<section class="painel"><h2>Situação hoje</h2><dl class="conta">
+<div><dt>Saldo atual</dt><dd>{{ livre.saldo|reais }}</dd></div>
+<div><dt>Contas atrasadas</dt><dd>− {{ livre.atrasadas|reais }}</dd></div>
+<div><dt>Contas a vencer</dt><dd>− {{ livre.a_vencer|reais }}</dd></div>
+<div><dt>Faturas fechadas e atuais</dt><dd>− {{ livre.faturas|reais }}</dd></div>
+<div><dt>Orçamento essencial ainda não usado</dt><dd>− {{ livre.orcamento_essencial|reais }}</dd></div>
+{% if livre.reservado %}<div><dt><a href="{% url 'reservas:painel' %}">Reserva e objetivos</a></dt><dd>− {{ livre.reservado|reais }}</dd></div>{% endif %}
+<div class="total"><dt>Comprometido</dt><dd>{{ livre.comprometido|reais }}</dd></div>
+<div class="total"><dt>Sobra depois das contas</dt><dd{% if livre.total < 0 %} class="acima"{% endif %}>{{ livre.total|reais }}</dd></div>
+<div><dt>{% if guardado_no_mes > 0 %}Falta guardar neste mês, de {{ plano.valor|reais }} planejados{% else %}Planejado para guardar{% endif %}</dt><dd>− {{ a_guardar|reais }}</dd></div>
+<div class="total"><dt>Livre para gastar</dt><dd{% if para_gastar < 0 %} class="acima"{% endif %}>{{ para_gastar|reais }}</dd></div></dl>
+{% if parcelas_futuras %}<p class="ajuda">Fora desta conta: {{ parcelas_futuras|reais }} em parcelas de faturas futuras.</p>{% endif %}
+{% if essencial_seguinte %}<p class="ajuda">O orçamento essencial do mês seguinte, de {{ essencial_seguinte|reais }}, ainda não foi descontado.</p>{% endif %}</section>
+<section class="painel"><h2>Saldo previsto dia a dia</h2>
+{% if passos %}<ul class="linhas">{% for p in passos %}<li><a href="{{ p.url }}">{{ p.data|date:"d/m" }} · {{ p.descricao }}</a><span>− {{ p.valor|reais }} · <strong{% if p.saldo < 0 %} class="acima"{% endif %}>saldo {{ p.saldo|reais }}</strong></span></li>{% endfor %}</ul>
+{% if primeiro_negativo %}<p class="acima">O dinheiro acaba em {{ primeiro_negativo.data|date:"d/m" }}, em “{{ primeiro_negativo.descricao }}”.</p>{% endif %}{% else %}<p>Nenhuma conta ou fatura até lá.</p>{% endif %}
+<dl class="conta"><div class="total"><dt>Previsão de saldo em {{ limite|date:"d/m" }}, com o orçamento essencial gasto</dt><dd{% if previsao < 0 %} class="acima"{% endif %}>{{ previsao|reais }}</dd></div>{% if entrada %}<div><dt>Receita prevista nesse dia, ainda não recebida</dt><dd>{{ entrada|reais }}</dd></div>{% endif %}</dl>
+{% if livre.reservado %}<p class="ajuda">Desse saldo, {{ livre.reservado|reais }} estão reservados para a reserva e os objetivos.</p>{% endif %}
+<p class="ajuda">Contas atrasadas aparecem hoje. Entram só as faturas que vencem até lá.</p></section>
+{% endblock %}

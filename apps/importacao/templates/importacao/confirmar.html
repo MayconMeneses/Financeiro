@@ -1,0 +1,14 @@
+{% extends "nucleo/base.html" %}{% load financas %}
+{% block titulo %}Confirmar importação{% endblock %}
+{% block largura %}estreita{% endblock %}
+{% block conteudo %}
+<h1>Confirmar importação</h1>
+<p class="entrada">{{ lote.nome }}</p>
+{% include "importacao/resumo.html" %}
+{% if resumo.repetidas %}<p class="mensagem warning">{{ resumo.repetidas }} linha{{ resumo.repetidas|pluralize }} com aviso de repetição foi escolhida por você e será lançada mesmo assim.</p>{% endif %}
+{% if resumo.erros %}<p class="mensagem error">Corrija {{ resumo.erros }} linha{{ resumo.erros|pluralize }} antes. <a href="{% url 'importacao:previa' lote.pk %}?ver=erros">Ver linhas com erro</a></p>
+{% elif not resumo.escolhidas %}<p class="mensagem warning">Nenhuma linha está marcada para importar.</p>
+{% else %}<p>{% if lote.cartao %}As compras entram nas faturas do cartão {{ lote.cartao.nome }}.{% else %}Entradas menos saídas: <strong>{{ resumo.saldo|reais }}</strong>. O que for anterior ao seu saldo inicial não muda o saldo.{% endif %} Ou tudo é gravado, ou nada é.{% if resumo.escolhidas > 200 %} Pode levar até um minuto.{% endif %}</p>
+<form method="post" class="confirmar-importacao">{% csrf_token %}<button class="botao">Importar {{ resumo.escolhidas }} linha{{ resumo.escolhidas|pluralize }}</button></form>{% endif %}
+<p class="acoes"><a class="secundario" href="{% url 'importacao:previa' lote.pk %}">Voltar à prévia</a></p>
+{% endblock %}

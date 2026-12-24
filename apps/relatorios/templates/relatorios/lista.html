@@ -1,0 +1,9 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}Relatórios{% endblock %}
+{% block conteudo %}
+<h1>Relatórios</h1>
+<p class="entrada">Todos podem ser filtrados na tela e baixados em PDF, Excel ou CSV.</p>
+<section class="painel"><ul class="linhas">{% for r in relatorios %}
+  <li><a href="{% url 'relatorios:mostrar' r.nome %}">{{ r.titulo }}</a><span>{{ r.descricao }}</span></li>{% endfor %}
+</ul></section>
+{% endblock %}

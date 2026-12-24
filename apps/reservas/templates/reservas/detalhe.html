@@ -1,0 +1,33 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}{{ cofre }}{% endblock %}
+{% block largura %}texto{% endblock %}
+{% block conteudo %}
+<h1>{{ cofre }}</h1>
+{% if cofre.arquivado_em %}<p>Arquivado em {{ cofre.arquivado_em|date:"d/m/Y" }}.</p>{% else %}{% include "reservas/progresso.html" %}{% endif %}
+<section class="painel"><h2>Onde está o dinheiro</h2><dl class="conta">
+<div><dt>Reservado no saldo</dt><dd>{{ g.virtual|reais }}</dd></div>
+<div><dt>Em caixinha, poupança ou outra conta</dt><dd>{{ g.separado|reais }}</dd></div>
+<div><dt>Investido</dt><dd>{{ g.investido|reais }}</dd></div>
+<div class="total"><dt>Total</dt><dd>{{ g.total|reais }}</dd></div>
+<div><dt>Disponível para resgate no mesmo dia</dt><dd>{{ g.resgatavel|reais }}</dd></div></dl>
+<p class="ajuda">Só entra como disponível para resgate o que você cadastrou com resgate no mesmo dia.</p>
+{% if g.investimentos %}<ul class="linhas">{% for i in g.investimentos %}<li><a href="{% url 'investimentos:detalhe' i.pk %}">{{ i }}</a><span>{{ i.saldo|reais }}</span></li>{% endfor %}</ul>{% endif %}</section>
+{% if not cofre.arquivado_em %}
+<div class="acoes"><a class="botao" href="{% url 'reservas:guardar' cofre.pk %}">Guardar</a>{% if g.virtual %}<a class="secundario" href="{% url 'reservas:retirar' cofre.pk %}">Retirar</a>{% endif %}{% if cofre.tipo != "despesas" %}<a class="secundario" href="{% url 'reservas:editar' cofre.pk %}">Editar</a>{% endif %}{% if cofre.tipo == "objetivo" %}<a class="secundario" href="{% url 'reservas:arquivar' cofre.pk %}">Arquivar</a>{% endif %}</div>
+{% if cofre.tipo == "reserva" %}<section class="painel"><h2>Etapas</h2>
+{% if etapas %}<ul class="linhas">{% for meses, valor, falta in etapas %}<li><span>{{ meses }} {{ meses|pluralize:"mês,meses" }} de despesas essenciais: {{ valor|reais }}</span><span>{% if falta %}faltam {{ falta|reais }}{% else %}Alcançada{% endif %}</span></li>{% endfor %}</ul>
+<p class="ajuda">Um mês essencial custa {{ base.mensal|reais }}, pela {{ base.origem }}. {% if cofre.meta %}A sua meta foi definida por você.{% else %}A meta é de {{ cofre.etapa }} {{ cofre.etapa|pluralize:"mês,meses" }}.{% endif %} <a href="{% url 'categorias:lista' %}">Escolher o que é essencial</a></p>
+{% else %}<p>Faltam dados para calcular. Registre despesas essenciais por três meses ou preencha o <a href="{% url 'orcamento:quadro' %}">orçamento</a>.</p>{% endif %}</section>{% endif %}
+{% if cofre.tipo == "objetivo" %}<section class="painel"><h2>Ritmo</h2><dl class="conta">
+<div><dt>Prazo</dt><dd>{{ cofre.prazo|date:"d/m/Y"|default:"Sem prazo" }}</dd></div>
+<div><dt>Prioridade</dt><dd>{{ cofre.get_prioridade_display }}</dd></div>
+{% if cofre.categoria %}<div><dt>Categoria</dt><dd>{{ cofre.categoria }}</dd></div>{% endif %}
+{% if g.por_mes is not None and g.restante %}<div><dt>Guardar por mês</dt><dd>{{ g.por_mes|reais }}</dd></div>{% endif %}
+{% if g.restante %}<div><dt>Previsão de conclusão</dt><dd>{% if g.previsao %}{{ g.previsao|date:"m/Y" }}{% else %}Sem histórico para prever{% endif %}</dd></div>{% endif %}</dl>
+{% if g.previsao %}<p class="ajuda">Mantendo {{ g.ritmo|reais }} por mês, média do que você guardou nos últimos meses. Sem contar rendimentos.</p>{% endif %}</section>{% endif %}
+{% endif %}
+{% if cofre.observacoes %}<p>{{ cofre.observacoes|linebreaksbr }}</p>{% endif %}
+<section class="painel"><h2>Histórico do valor reservado</h2>{% if historico %}<ul class="linhas">{% for a in historico %}<li><span>{{ a.data|date:"d/m/Y" }} · {{ a.motivo }}</span><strong>{{ a.valor|reais }}</strong></li>{% endfor %}</ul>{% else %}<p>Nenhum valor reservado no saldo ainda.</p>{% endif %}</section>
+<p><a href="{% url 'reservas:painel' %}">Voltar para Dinheiro guardado</a></p>
+{% endblock %}

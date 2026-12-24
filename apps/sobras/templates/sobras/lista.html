@@ -1,0 +1,13 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}Sobras{% endblock %}
+{% block conteudo %}
+<h1>Dinheiro guardado</h1>
+{% include "reservas/abas.html" with aba="sobras" %}
+<dl class="numeros"><div><dt>Total economizado</dt><dd>{{ total|reais }}</dd></div><div><dt>Ainda sem destino</dt><dd>{{ a_destinar|reais }}</dd></div><div><dt>Disponível para destinar</dt><dd>{{ disponivel|reais }}</dd></div></dl>
+<p class="ajuda">A economia já faz parte do seu saldo. Dar um destino a ela não cria dinheiro novo.</p>
+{% if a_destinar and livre <= 0 %}<p class="mensagem warning">As contas já usam todo o saldo, então essa economia não está disponível agora. <a href="{% url 'planejamento:recebimento' %}">Ver o que falta</a></p>{% endif %}
+<section class="painel"><h2>Esperando a sua decisão</h2>{% if pendentes %}<ul class="linhas">{% for s in pendentes %}<li><div><a href="{% url 'despesas:detalhe' s.despesa.pk %}">{{ s.despesa.descricao }}</a><p class="ajuda">Previsto {{ s.despesa.previsto|reais }}, pago {{ s.despesa.realizado|reais }}</p></div><strong>{{ s.economia|reais }}</strong><a href="{% url 'sobras:destinar' s.despesa.pk %}" aria-label="Destinar a economia de {{ s.despesa.descricao }}">Destinar</a></li>{% endfor %}</ul>{% else %}<p>Nenhuma economia sem destino. Ela aparece quando uma conta é quitada por menos que o previsto.</p>{% endif %}</section>
+{% if destinadas %}<section class="painel"><h2>Já destinadas</h2><ul class="linhas">{% for s in destinadas %}<li><div><a href="{% url 'despesas:detalhe' s.despesa.pk %}">{{ s.despesa.descricao }}</a><p class="ajuda">{{ s.destinacao.valor|reais }} para {{ s.destinacao.destino }} em {{ s.destinacao.data|date:"d/m/Y" }}</p>{% if s.excedente %}<p class="acima">A economia agora é de {{ s.economia|reais }}. Foram destinados {{ s.excedente|reais }} a mais. <a href="{% url 'sobras:devolver' s.destinacao.pk %}">Devolver a diferença</a> ou <a href="{% url 'sobras:manter' s.destinacao.pk %}">manter guardado</a>.</p>{% endif %}</div><a href="{% url 'sobras:desfazer' s.destinacao.pk %}" aria-label="Desfazer o destino da economia de {{ s.despesa.descricao }}">Desfazer</a></li>{% endfor %}</ul></section>{% endif %}
+{% if desfeitas %}<section class="painel"><h2>Destinos encerrados</h2><ul class="linhas">{% for d in desfeitas %}<li><span>{{ d.despesa.descricao }}: {{ d.valor|reais }} para {{ d.destino }}</span><span>{{ d.desfeita_em|date:"d/m/Y" }}</span></li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}Despesas{% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><h1>Despesas</h1><a class="botao" href="{% url 'despesas:nova' %}">Adicionar despesa</a></div>
+{% include "nucleo/filtros.html" with natureza="" %}
+<dl class="numeros"><div><dt>Previsto</dt><dd>{{ previsto|reais }}</dd></div><div><dt>Pago</dt><dd>{{ realizado|reais }}</dd></div><div><dt>Falta pagar</dt><dd>{{ restante|reais }}</dd></div></dl>
+<section class="painel" aria-label="Despesas encontradas">
+{% if itens %}<ul class="linhas lancamentos">{% for i in itens %}
+<li class="{{ i.situacao }}"><div><a href="{% url 'despesas:detalhe' i.pk %}">{{ i.descricao }}</a><p class="ajuda">{{ i.categoria }} · {{ i.data|date:"d/m/Y" }}</p></div>
+<div class="valores"><strong>{{ i.previsto|reais }}</strong><span class="situacao {{ i.situacao }}">{{ i.situacao|situacao:"" }}</span>{% if i.excesso %}<span class="acima">{{ i.excesso|reais }} acima do previsto</span>{% endif %}</div>
+{% if i.restante %}<a class="secundario" href="{% url 'despesas:pagar' i.pk %}" aria-label="Pagar {{ i.descricao }}">Pagar</a>{% endif %}</li>
+{% endfor %}</ul>
+{% else %}<p>{% if q or categoria or situacao %}Nada encontrado com esses filtros.{% else %}Nenhuma despesa neste mês.{% endif %}</p>{% endif %}
+</section>
+{% endblock %}

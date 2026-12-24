@@ -1,0 +1,30 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}{{ item.descricao }}{% endblock %}
+{% block largura %}texto{% endblock %}
+{% block conteudo %}
+<h1>{{ item.descricao }}</h1>
+<p><span class="situacao {{ item.situacao }}">{{ item.situacao|situacao }}</span></p>
+<section class="painel"><dl class="conta">
+  <div><dt>Previsto</dt><dd>{{ item.previsto|reais }}</dd></div>
+  <div><dt>Pago</dt><dd>{{ item.realizado|reais }}</dd></div>
+  <div class="total"><dt>Falta pagar</dt><dd>{{ item.restante|reais }}</dd></div>
+  {% if item.excesso %}<div class="acima"><dt>Acima do previsto</dt><dd>{{ item.excesso|reais }}</dd></div>{% endif %}
+  {% if item.economia %}<div class="economia"><dt>Economia</dt><dd>{{ item.economia|reais }}</dd></div><div><dt>Destino da economia</dt><dd><a href="{% url 'sobras:lista' %}">Ver em Sobras</a></dd></div>{% endif %}
+  <div><dt>Vencimento</dt><dd>{{ item.vencimento|date:"d/m/Y" }}</dd></div>
+  <div><dt>Categoria</dt><dd>{{ item.categoria }}</dd></div>
+  <div><dt>Tipo</dt><dd>{{ item.get_tipo_display }}, {{ item.get_responsabilidade_display|lower }}</dd></div>
+  <div><dt>Forma prevista</dt><dd>{{ item.get_forma_display }}</dd></div>
+</dl>{% if item.observacoes %}<p>{{ item.observacoes|linebreaksbr }}</p>{% endif %}</section>
+<div class="acoes">
+  {% if item.restante %}<a class="botao" href="{% url 'despesas:pagar' item.pk %}">Registrar pagamento</a>{% endif %}
+  {% if not item.cancelada_em %}<a class="secundario" href="{% url 'despesas:editar' item.pk %}">Editar</a>{% endif %}
+  <a class="secundario" href="{% url 'despesas:nova' %}?duplicar={{ item.pk }}">Duplicar</a>
+  {% if pode_excluir %}<a class="secundario" href="{% url 'despesas:excluir' item.pk %}">Excluir</a>{% elif not item.cancelada_em %}<a class="secundario" href="{% url 'despesas:cancelar' item.pk %}">Cancelar despesa</a>{% endif %}
+</div>
+<section class="painel"><h2>Pagamentos</h2>
+{% if pagamentos %}<ul class="linhas">{% for p in pagamentos %}<li><span>{{ p.data|date:"d/m/Y" }} · {{ p.movimento.get_forma_display }}</span><strong>{{ p.valor|reais }}</strong>{% if p.estornado %}<span class="situacao cancelada">Estornado</span>{% else %}<a href="{% url 'despesas:estornar' p.pk %}">Estornar</a>{% endif %}</li>{% endfor %}</ul>
+{% else %}<p>Nenhum pagamento registrado.</p>{% endif %}</section>
+{% include "familia/secao.html" with dividir="familia:dividir_despesa" %}
+{% include "comprovantes/secao.html" with alvo="despesa" rotulo="A despesa" parcela="pagamento" partes=pagamentos %}
+{% endblock %}

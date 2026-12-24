@@ -1,0 +1,24 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}Seus dados{% endblock %}
+{% block largura %}texto{% endblock %}
+{% block conteudo %}
+<h1>Seus dados</h1>
+<section class="painel">
+  <h2>Baixar tudo</h2>
+  <p>Um arquivo ZIP com todos os lançamentos em planilhas, uma versão para outros programas e os comprovantes.</p>
+  <p class="ajuda">O arquivo não tem senha. Guarde em lugar seguro.</p>
+  <form method="post" action="{% url 'dados:baixar' %}" class="pilha" novalidate>{% csrf_token %}
+    {% include "nucleo/formulario.html" with form=form_exportar %}
+    <button class="botao">Baixar meus dados</button>
+  </form>
+</section>
+<section class="painel">
+  <h2>Excluir a conta</h2>
+  <p><strong>Não dá para desfazer.</strong> Todos os lançamentos, cartões, reservas e comprovantes são apagados. Do histórico, resta só o tipo e a hora de cada operação, sem identificação.</p>
+  <p class="ajuda">Se quiser guardar algo, baixe seus dados antes. Arquivos que você já baixou não são apagados.</p>
+  <form method="post" action="{% url 'dados:excluir' %}" class="pilha" novalidate>{% csrf_token %}
+    {% include "nucleo/formulario.html" with form=form_excluir %}
+    <button class="botao perigo">Excluir a conta</button>
+  </form>
+</section>
+{% endblock %}

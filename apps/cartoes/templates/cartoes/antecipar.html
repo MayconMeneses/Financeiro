@@ -1,0 +1,40 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}Antecipar parcelas{% endblock %}
+{% block largura %}texto{% endblock %}
+{% block conteudo %}
+<h1>Antecipar parcelas</h1>
+<p class="entrada">{{ item.descricao }}, cartão {{ item.cartao }}. Consulte o valor no aplicativo do banco e informe abaixo. Simular não registra nada.</p>
+{% if erro %}<div class="mensagem error" role="alert">{{ erro }}</div>{% endif %}
+<form method="post" class="pilha" novalidate>{% csrf_token %}
+{% if resultado %}
+<input type="hidden" name="simulado" value="{{ simulado }}">
+<section class="painel" aria-labelledby="t-sim"><h2 id="t-sim">Resultado da simulação</h2>
+  {% if estimativa %}<p class="mensagem warning">O valor é uma estimativa sua, não do banco.</p>{% elif dias_da_consulta > 0 %}<p class="mensagem warning">Valor consultado em {{ consultado_em|date:"d/m/Y" }}. O banco pode ter mudado.</p>{% endif %}
+  <dl class="conta">
+    <div><dt>Manter as {{ escolhidas|length }} parcelas</dt><dd>{{ resultado.nominal|reais }}</dd></div>
+    <div><dt>Antecipar agora</dt><dd>{{ resultado.valor|reais }}</dd></div>
+    {% if resultado.economia > 0 %}<div class="total economia"><dt>Economia</dt><dd>{{ resultado.economia|reais }}</dd></div>
+    {% elif resultado.custo_extra %}<div class="total acima"><dt>Antecipar custa a mais</dt><dd>{{ resultado.custo_extra|reais }}</dd></div>
+    {% else %}<div class="total"><dt>Economia</dt><dd>Nenhuma. O banco não ofereceu desconto.</dd></div>{% endif %}
+    <div><dt>Saldo depois{% if not na_hora %} (muda só ao pagar a fatura){% endif %}</dt><dd>{{ resultado.saldo_depois|reais }}</dd></div>
+    <div{% if resultado.falta_no_livre %} class="acima"{% endif %}><dt>Sobra depois das contas</dt><dd>{{ resultado.livre_depois|reais }}</dd></div>
+  </dl>
+  <h3>Antes de decidir</h3>
+  <ul>
+    <li{% if resultado.falta_nas_essenciais %} class="acima"{% endif %}>{% if resultado.falta_nas_essenciais %}Faltariam {{ resultado.falta_nas_essenciais|reais }} para as contas essenciais até {{ limite|date:"d/m" }}.{% else %}As contas essenciais já cadastradas até {{ limite|date:"d/m" }} continuam cobertas.{% endif %}</li>
+    <li{% if resultado.falta_no_livre %} class="acima"{% endif %}>{% if resultado.falta_no_livre %}Você ficaria {{ resultado.falta_no_livre|reais }} acima do limite até o próximo recebimento.{% else %}Sobra dinheiro livre até o próximo recebimento.{% endif %}</li>
+    {% if reservado %}<li>Os {{ reservado|reais }} da reserva e dos objetivos já foram descontados da sobra{% if resultado.falta_no_livre %}, e este valor avançaria sobre eles ou sobre as contas{% else %} e não seriam usados{% endif %}.</li>{% endif %}
+  </ul>
+  <h3>Alívio nas próximas faturas</h3>
+  <dl class="conta">{% for p in escolhidas %}<div><dt>Vence {{ p.fatura.vencimento|date:"d/m/Y" }}</dt><dd>− {{ p.valor|reais }}</dd></div>{% endfor %}</dl>
+  {% if not estimativa %}
+  <div class="campo marcar"><input type="checkbox" id="realizada" name="realizada" value="sim"><label for="realizada">Já antecipei essas parcelas no aplicativo do banco, por {{ resultado.valor|reais }}</label></div>
+  <div class="acoes confirmar"><button class="botao" name="acao" value="confirmar">Registrar antecipação</button><a class="secundario" href="{{ voltar }}">Não antecipar</a></div>
+  {% endif %}
+</section>
+<h2>Mudar a simulação</h2>
+{% endif %}
+{% include "nucleo/formulario.html" %}
+<div class="acoes"><button class="{% if resultado %}secundario{% else %}botao{% endif %}" name="acao" value="simular">Simular</button><a class="secundario" href="{{ voltar }}">Voltar</a></div></form>
+{% endblock %}

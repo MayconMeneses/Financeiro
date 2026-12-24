@@ -1,0 +1,9 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block largura %}estreita{% endblock %}
+{% block conteudo %}
+<h1>{{ titulo }}</h1>
+<p class="entrada">{{ texto }}</p>
+<p><a class="botao" href="{% url 'nucleo:inicio' %}">Voltar ao início</a></p>
+{% if codigo %}<p class="ajuda">Código para suporte: {{ codigo }}</p>{% endif %}
+{% endblock %}

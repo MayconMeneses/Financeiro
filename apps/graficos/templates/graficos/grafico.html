@@ -1,0 +1,13 @@
+<figure class="grafico">
+  <figcaption>{{ g.titulo }}</figcaption>
+  {% if g.vazio %}<p class="ajuda">Ainda não há dados para este gráfico.</p>{% else %}
+  {% if g.legenda %}<ul class="legenda">{% for classe, nome in g.legenda %}<li><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><rect class="{{ classe }}" width="12" height="12" rx="2"/></svg>{{ nome }}</li>{% endfor %}</ul>{% endif %}
+  {% if g.modelo == "colunas" %}{% include "graficos/colunas.html" with d=g.dados %}{% elif g.modelo == "linha" %}{% include "graficos/linha.html" with d=g.dados %}{% else %}{% include "graficos/barras.html" with d=g.dados %}{% endif %}
+  {% for a in g.alertas %}<p class="acima">{{ a }}</p>{% endfor %}
+  {% if g.nota %}<p class="ajuda">{{ g.nota }}</p>{% endif %}
+  {% if g.modelo != "barras" %}<details class="numeros-do-grafico"><summary>Ver os números</summary>
+    <table><caption class="so-leitor">{{ g.titulo }}</caption><thead><tr>{% for c in g.cabecalho %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for linha in g.linhas %}<tr>{% for c in linha %}{% if forloop.first %}<th scope="row">{{ c }}</th>{% else %}<td>{{ c }}</td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody></table>
+  </details>{% endif %}
+  {% endif %}
+</figure>

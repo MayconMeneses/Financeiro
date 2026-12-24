@@ -1,0 +1,20 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}Parte de {{ item.pessoa }}{% endblock %}
+{% block largura %}texto{% endblock %}
+{% block conteudo %}
+<h1>Parte de {{ item.pessoa }}</h1>
+<section class="painel"><dl class="conta">
+  <div><dt>Conta</dt><dd><a href="{% url rota_da_conta item.conta.pk %}">{{ item.conta.descricao }}</a></dd></div>
+  <div><dt>Quem pagou</dt><dd>{% if item.quem_pagou == "eu" %}Você{% else %}{{ item.pessoa }}{% endif %}</dd></div>
+  <div><dt>Parte de {{ item.pessoa }}</dt><dd>{{ item.valor|reais }}</dd></div>
+  {% if item.quem_pagou == "eu" %}<div><dt>Já reembolsado</dt><dd>{{ item.recebido|reais }}</dd></div>
+  <div class="total"><dt>Falta receber</dt><dd>{{ item.pendente|reais }}</dd></div>{% endif %}
+</dl></section>
+{% if item.quem_pagou == "eu" %}
+<div class="acoes">{% if item.pendente %}<a class="botao" href="{% url 'familia:receber' item.pk %}">Registrar reembolso</a>{% endif %}{% if not reembolsos %}<a class="secundario" href="{% url 'familia:remover' item.pk %}">Remover divisão</a>{% endif %}</div>
+<section class="painel"><h2>Reembolsos</h2>
+{% if reembolsos %}<ul class="linhas">{% for r in reembolsos %}<li><span>{{ r.data|date:"d/m/Y" }} · {{ r.movimento.get_forma_display }}</span><strong>{{ r.valor|reais }}</strong>{% if r.estornado %}<span class="situacao cancelada">Estornado</span>{% else %}<a href="{% url 'familia:reembolso_estornar' r.pk %}">Estornar</a>{% endif %}</li>{% endfor %}</ul>{% else %}<p>Nenhum reembolso registrado.</p>{% endif %}</section>
+{% if item.recebido or comprovantes %}{% include "comprovantes/secao.html" with parcela="reembolso" partes=reembolsos %}{% endif %}
+{% endif %}
+{% endblock %}

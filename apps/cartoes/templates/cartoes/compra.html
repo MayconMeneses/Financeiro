@@ -1,0 +1,39 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}{{ item.descricao }}{% endblock %}
+{% block largura %}texto{% endblock %}
+{% block conteudo %}
+<h1>{{ item.descricao }}</h1>
+{% if item.cancelada_em %}<p><span class="situacao cancelada">Cancelada</span></p>{% endif %}
+<section class="painel"><dl class="conta">
+  <div><dt>Valor da compra</dt><dd>{{ item.valor_total|reais }}</dd></div>
+  {% if resumo %}
+  <div><dt>Parcelas pagas</dt><dd>{{ resumo.pagas }} de {{ item.parcelas_total }}, {{ resumo.pago|reais }}</dd></div>
+  {% if resumo.antecipadas %}<div><dt>Parcelas antecipadas</dt><dd>{{ resumo.antecipadas }}</dd></div>{% endif %}
+  <div><dt>Parcelas restantes</dt><dd>{{ resumo.pendentes|length }}</dd></div>
+  <div class="total"><dt>Ainda comprometido</dt><dd>{{ resumo.pendente|reais }}</dd></div>
+  {% if resumo.termino %}<div><dt>Última parcela</dt><dd>{{ resumo.termino|date:"d/m/Y" }}</dd></div>{% endif %}
+  {% endif %}
+  <div><dt>Cartão</dt><dd><a href="{% url 'cartoes:cartao' item.cartao_id %}">{{ item.cartao }}</a></dd></div>
+  <div><dt>Categoria</dt><dd>{{ item.categoria }}</dd></div>
+  <div><dt>Data da compra</dt><dd>{{ item.data|date:"d/m/Y"|default:"Não informada" }}</dd></div>
+  {% if item.estabelecimento %}<div><dt>Estabelecimento</dt><dd>{{ item.estabelecimento }}</dd></div>{% endif %}
+  {% if item.custo_informado %}<div><dt>Custo informado</dt><dd>{{ item.custo_informado }}</dd></div>{% endif %}
+  {% if item.valor_financiado %}<div><dt>Valor financiado</dt><dd>{{ item.valor_financiado|reais }}</dd></div>{% endif %}
+  {% if item.condicoes %}<div><dt>Condições</dt><dd>{{ item.condicoes }}</dd></div>{% endif %}
+  {% if item.cotacao_valor %}<div><dt>Antecipação, segundo o banco em {{ item.cotacao_data|date:"d/m/Y" }}</dt><dd>{{ item.cotacao_valor|reais }}</dd></div>{% endif %}
+</dl>{% if item.observacoes %}<p>{{ item.observacoes|linebreaksbr }}</p>{% endif %}</section>
+{% if not item.cancelada_em %}<div class="acoes">
+  {% if pode_antecipar %}<a class="botao" href="{% url 'cartoes:compra_antecipar' item.pk %}">Simular antecipação</a>{% endif %}
+  <a class="secundario" href="{% url 'cartoes:compra_editar' item.pk %}">Editar</a>
+  {% if pode_estornar %}<a class="secundario" href="{% url 'cartoes:compra_estornar' item.pk %}">Registrar estorno</a>{% endif %}
+  {% if pode_cancelar %}<a class="secundario" href="{% url 'cartoes:compra_cancelar' item.pk %}">Cancelar compra</a>{% endif %}
+</div>{% endif %}
+<section class="painel"><h2>Parcelas</h2><ul class="linhas">
+{% if item.pagas_antes %}<li><span>1ª a {{ item.pagas_antes }}ª</span><span>pagas antes de usar o sistema</span></li>{% endif %}
+{% for p, e in parcelas %}<li><a href="{% url 'cartoes:fatura' p.fatura_id %}">{{ p.numero }}ª, vence {{ p.fatura.vencimento|date:"d/m/Y" }}</a><span>{{ p.valor|reais }} · {% if item.cancelada_em %}cancelada{% elif p.antecipacao_id %}antecipada{% elif e.quitada %}paga{% else %}fatura {{ e.situacao|fatura|lower }}{% endif %}</span></li>{% endfor %}</ul></section>
+{% if creditos %}<section class="painel"><h2>Estornos</h2><ul class="linhas">{% for c in creditos %}<li><span>{{ c.data|date:"d/m/Y" }}</span><strong>{{ c.valor|reais }}</strong><a href="{% url 'cartoes:fatura' c.fatura_id %}">Ver fatura</a></li>{% endfor %}</ul></section>{% endif %}
+{% if antecipacoes %}<section class="painel"><h2>Antecipações</h2><ul class="linhas">{% for a in antecipacoes %}<li><div><span>{{ a.data|date:"d/m/Y" }}: {{ a.numeros|length }} parcela{{ a.numeros|length|pluralize }} de {{ a.nominal|reais }} por {{ a.valor|reais }}</span><p class="ajuda">{% if a.economia > 0 %}Desconto de {{ a.economia|reais }}{% else %}Sem desconto{% endif %} · {% if a.movimento_id %}paga na hora{% else %}lançada na fatura{% endif %}</p></div>{% if a.desfeita_em %}<span class="situacao cancelada">Desfeita</span>{% else %}<a href="{% url 'cartoes:antecipacao_desfazer' a.pk %}">Desfazer</a>{% endif %}</li>{% endfor %}</ul></section>{% endif %}
+{% include "familia/secao.html" with dividir="familia:dividir_compra" %}
+{% include "comprovantes/secao.html" with alvo="compra" rotulo="A compra" parcela="antecipacao" nome_parte="antecipação" partes=ativas %}
+{% endblock %}

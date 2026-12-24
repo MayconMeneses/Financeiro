@@ -1,0 +1,25 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}{{ item.descricao }}{% endblock %}
+{% block largura %}texto{% endblock %}
+{% block conteudo %}
+<h1>{{ item.descricao }}</h1>
+<p><span class="situacao {{ item.situacao }}">{{ item.situacao|situacao:"receita" }}</span></p>
+<section class="painel"><dl class="conta">
+  <div><dt>Previsto</dt><dd>{{ item.previsto|reais }}</dd></div>
+  <div><dt>Recebido</dt><dd>{{ item.realizado|reais }}</dd></div>
+  <div class="total"><dt>Falta receber</dt><dd>{{ item.restante|reais }}</dd></div>
+  <div><dt>Data prevista</dt><dd>{{ item.data_prevista|date:"d/m/Y" }}</dd></div>
+  <div><dt>Categoria</dt><dd>{{ item.categoria }}{% if item.extraordinaria %} (extraordinária){% endif %}</dd></div>
+  {% if item.origem %}<div><dt>De</dt><dd>{{ item.origem }}</dd></div>{% endif %}
+</dl>{% if item.observacoes %}<p>{{ item.observacoes|linebreaksbr }}</p>{% endif %}</section>
+<div class="acoes">
+  {% if item.restante %}<a class="botao" href="{% url 'receitas:receber' item.pk %}">Registrar recebimento</a>{% endif %}
+  {% if not item.cancelada_em %}<a class="secundario" href="{% url 'receitas:editar' item.pk %}">Editar</a>{% endif %}
+  {% if pode_excluir %}<a class="secundario" href="{% url 'receitas:excluir' item.pk %}">Excluir</a>{% elif not item.cancelada_em %}<a class="secundario" href="{% url 'receitas:cancelar' item.pk %}">Cancelar receita</a>{% endif %}
+</div>
+<section class="painel"><h2>Recebimentos</h2>
+{% if recebimentos %}<ul class="linhas">{% for r in recebimentos %}<li><span>{{ r.data|date:"d/m/Y" }} · {{ r.movimento.get_forma_display }}</span><strong>{{ r.valor|reais }}</strong>{% if r.estornado %}<span class="situacao cancelada">Estornado</span>{% else %}<a href="{% url 'receitas:estornar' r.pk %}">Estornar</a>{% endif %}</li>{% endfor %}</ul>
+{% else %}<p>Nada recebido ainda. O valor previsto não aumenta o saldo.</p>{% endif %}</section>
+{% include "comprovantes/secao.html" with alvo="receita" rotulo="A receita" parcela="recebimento" partes=recebimentos %}
+{% endblock %}

@@ -1,0 +1,38 @@
+/* Verde e âmbar foram conferidos para daltonismo e contraste. Vermelho é só para o que estoura. */
+:root { --serie-1: #008a76; --serie-2: #b8741a; }
+.grafico { margin: 0 0 var(--e2); } .grafico figcaption { font-weight: 700; margin-bottom: var(--e1); }
+.grafico > svg { display: block; width: 100%; max-width: 27rem; height: auto; }
+.serie-1 { fill: var(--serie-1); } .serie-2 { fill: var(--serie-2); } .estouro { fill: var(--erro); } .antes { fill: #8d9893; }
+.grafico text { font-size: 12px; fill: var(--suave); } .grafico .valor { font-size: 11px; }
+.grafico text.meio { text-anchor: middle; } .grafico text.fim { text-anchor: end; }
+.guia { stroke: var(--linha); stroke-width: 1; } .zero { stroke: var(--borda-campo); stroke-width: 1; }
+.traco { fill: none; stroke: var(--serie-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.ponto { stroke: var(--folha); stroke-width: 2; } .area { fill: transparent; } .alvo:hover .area { fill: #12443f14; }
+.legenda { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem var(--e2); padding: 0; margin: 0 0 var(--e1); font-size: .92rem; }
+.legenda li { display: inline-flex; align-items: center; gap: .4rem; }
+.barras { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--e2); }
+.barras li { display: grid; grid-template-columns: 1fr auto; gap: .15rem var(--e2); }
+.barras .nome { min-width: 0; overflow-wrap: anywhere; } .barras .medida { text-align: right; font-variant-numeric: tabular-nums; }
+.barras svg { grid-column: 1 / -1; width: 100%; height: 12px; } .barras svg.dupla { height: 20px; } .barras .acima { grid-column: 1 / -1; }
+.fundo { fill: var(--linha); } .marca-limite { stroke: var(--tinta); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.numeros-do-grafico table, .tabela table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.numeros-do-grafico th, .numeros-do-grafico td, .tabela th, .tabela td { padding: .5rem .6rem; text-align: left; border-bottom: 1px solid var(--linha); vertical-align: top; }
+.numeros-do-grafico th[scope=row] { font-weight: 400; } .numeros-do-grafico td, .numeros-do-grafico th:not(:first-child), .tabela .numerica { text-align: right; }
+main.larga { max-width: 80rem; } .tabela.extensa { font-size: .92rem; } .tabela.extensa th, .tabela.extensa td { padding: .5rem .35rem; }
+.tabela { overflow-x: auto; margin-bottom: var(--e2); } .tabela .numerica { white-space: nowrap; } .tabela thead th { border-bottom: 2px solid var(--marca); }
+.tabela .acima { display: block; white-space: normal; }
+.tabela tfoot { font-weight: 700; } .tabela .negativo { color: var(--erro); font-weight: 600; }
+.filtros.varios { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); } .filtros.varios .campo:first-of-type { grid-column: auto; }
+.mais-graficos > summary::after, .numeros-do-grafico summary::after { content: "▾"; margin-left: .5rem; }
+.mais-graficos > summary { margin-bottom: var(--e1); }
+@media (max-width: 720px) {
+  .tabela.larga thead th { display: block; width: 1px; padding: 0; overflow: hidden; }
+  .tabela.larga thead { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tabela.larga table, .tabela.larga tbody, .tabela.larga tfoot, .tabela.larga tr, .tabela.larga td { display: block; }
+  .tabela.larga tr { padding: var(--e1) 0; border-bottom: 1px solid var(--borda-campo); }
+  .tabela.larga td { border: 0; padding: .2rem 0; display: flex; justify-content: space-between; gap: var(--e2); text-align: right; overflow-wrap: anywhere; }
+  .tabela.larga td:last-child { flex-wrap: wrap; } .tabela.larga .acima { flex-basis: 100%; }
+  .tabela.larga td:not(.numerica) { white-space: normal; } .tabela.larga td:empty { display: none; }
+  .tabela.larga td[data-titulo]::before { content: attr(data-titulo); color: var(--suave); font-weight: 400; text-align: left; white-space: normal; }
+}

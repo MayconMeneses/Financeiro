@@ -1,0 +1,9 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}Sistema fechado{% endblock %}
+{% block largura %}texto{% endblock %}
+{% block conteudo %}
+<h1>O sistema está fechado</h1>
+<p class="entrada">Abra o <code>iniciar.cmd</code>, espere a janela mostrar o endereço e tente de novo.</p>
+<p>Se você estava gravando algo, confira se foi salvo antes de repetir.</p>
+<p><a class="botao" href="{% url 'nucleo:inicio' %}">Tentar de novo</a></p>
+{% endblock %}

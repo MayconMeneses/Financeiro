@@ -1,0 +1,12 @@
+{% load financas %}<li class="linha-da-previa{% if linha.destino != 'ignorar' and linha.erro %} com-erro{% endif %}">
+<input type="hidden" name="numero" value="{{ linha.numero }}">
+<div class="resumo-da-linha"><strong>{{ linha.descricao }}</strong><span>{% if linha.valor %}{{ linha.valor|reais }}{% else %}Sem valor{% endif %}</span></div>
+<p class="ajuda">Linha {{ linha.numero }}{% if linha.data %}, {{ linha.data|date:"d/m/Y" }}{% endif %}</p>
+{% if linha.repetida %}<p class="aviso-da-linha">{{ linha.repetida }}</p>{% endif %}
+{% if linha.aviso %}<p class="aviso-da-linha">{{ linha.aviso }}</p>{% endif %}
+{% if inicio and linha.data and linha.data < inicio %}<p class="aviso-da-linha">É anterior ao seu saldo inicial, de {{ inicio|date:"d/m/Y" }}. Fica no histórico e não muda o saldo.</p>{% endif %}
+{% if linha.erro %}<p class="acima">{{ linha.erro }}</p>{% endif %}
+<div class="colunas">{% include "nucleo/campo.html" with campo=form.escolha %}{% include "nucleo/campo.html" with campo=form.categoria %}</div>
+<details class="mais-campos"{% if form.corrigir %} open{% endif %}><summary>Corrigir dados da linha {{ linha.numero }}</summary>
+<div class="colunas">{% include "nucleo/campo.html" with campo=form.descricao %}{% include "nucleo/campo.html" with campo=form.data %}{% include "nucleo/campo.html" with campo=form.valor %}{% include "nucleo/campo.html" with campo=form.forma %}</div></details>
+</li>

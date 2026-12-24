@@ -1,0 +1,13 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}{{ cartao }}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><h1>{{ cartao }}</h1><a class="secundario" href="{% url 'cartoes:cartao_editar' cartao.pk %}">Editar cartão</a></div>
+<p class="entrada">{{ cartao.instituicao }}{% if cartao.bandeira %}, {{ cartao.bandeira }}{% endif %}. Fecha dia {{ cartao.dia_fechamento }} e vence dia {{ cartao.dia_vencimento }}.{% if cartao.limite %} Limite de {{ cartao.limite|reais }}.{% endif %}{% if cartao.limite_disponivel is not None %} Disponível informado por você: {{ cartao.limite_disponivel|reais }}.{% endif %}</p>
+{% if cartao.observacoes %}<p>{{ cartao.observacoes|linebreaksbr }}</p>{% endif %}
+{% if not cartao.arquivado %}<div class="acoes"><a class="botao" href="{% url 'cartoes:compra_nova' %}?cartao={{ cartao.pk }}">Nova compra</a></div>{% endif %}
+<section class="painel"><h2>Faturas</h2>
+{% if extratos %}<ul class="linhas">{% for e in extratos %}<li><div><a href="{% url 'cartoes:fatura' e.fatura.pk %}">Vence {{ e.fatura.vencimento|date:"d/m/Y" }}</a><p class="ajuda">Fecha {{ e.fatura.fechamento|date:"d/m/Y" }}</p></div><div class="valores"><strong>{{ e.total|reais }}</strong><span class="situacao {{ e.situacao }}">{{ e.situacao|fatura }}</span></div></li>{% endfor %}</ul>{% else %}<p>Nenhuma fatura ainda.</p>{% endif %}</section>
+<section class="painel"><h2>Últimas compras</h2>
+{% if compras %}<ul class="linhas">{% for c in compras %}<li><a href="{% url 'cartoes:compra' c.pk %}">{{ c.descricao }}</a><span>{{ c.valor_total|reais }}{% if c.cancelada_em %} · cancelada{% endif %}</span></li>{% endfor %}</ul>{% else %}<p>Nenhuma compra registrada.</p>{% endif %}</section>
+{% endblock %}

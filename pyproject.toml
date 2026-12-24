@@ -1,0 +1,36 @@
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "DJ", "SIM", "PT"]
+
+# DJ008: modelos internos nunca aparecem como texto na tela.
+ignore = ["DJ008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106", "S310"]
+# Executam só programas fixos do PostgreSQL, icacls e pip, sem entrada externa.
+"scripts/*" = ["S310", "S603", "S607", "S608"]
+"**/migrations/*.py" = ["E501"]  # geradas pelo Django
+
+[tool.mypy]
+plugins = ["mypy_django_plugin.main"]
+files = ["apps", "config"]
+exclude = "migrations/"
+ignore_missing_imports = true
+check_untyped_defs = false
+
+[tool.django-stubs]
+django_settings_module = "config.settings"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings_teste"
+testpaths = ["tests"]
+addopts = "-q --strict-markers -p no:cacheprovider"
+markers = ["navegador: usa o Microsoft Edge"]
+filterwarnings = ["error::DeprecationWarning:apps", "error::RuntimeWarning"]
+
+[tool.ruff.format]
+exclude = ["**/migrations/*.py"]  # geradas pelo Django

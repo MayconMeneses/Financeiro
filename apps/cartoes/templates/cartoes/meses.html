@@ -1,0 +1,2 @@
+{% load financas %}
+{% if meses %}<section class="painel"><h2>{{ rotulo }}</h2><dl class="conta">{% for mes, valor in meses %}<div><dt>{{ mes|date:"F \d\e Y"|capfirst }}</dt><dd>{{ valor|reais }}</dd></div>{% endfor %}</dl></section>{% endif %}

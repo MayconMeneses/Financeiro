@@ -1,0 +1,14 @@
+{% if campo.widget_type == 'checkbox' %}
+<div class="campo marcar">
+  {{ campo }}<label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+{% elif campo.widget_type == 'radioselect' or campo.widget_type == 'checkboxselectmultiple' %}
+<fieldset class="campo"><legend>{{ campo.label }}</legend>
+  {% for opcao in campo %}<div class="marcar">{{ opcao.tag }}<label for="{{ opcao.id_for_label }}">{{ opcao.choice_label }}</label></div>{% endfor %}
+{% else %}
+<div class="campo">
+  <label for="{{ campo.id_for_label }}">{{ campo.label }}{% if not campo.field.required and not campo.field.condicional %} <span class="opcional">(opcional)</span>{% endif %}</label>
+  {{ campo }}
+{% endif %}
+  {% if campo.help_text %}<p class="ajuda" id="{{ campo.id_for_label }}_helptext">{{ campo.help_text }}</p>{% endif %}
+  {% if campo.errors %}<div class="erro" id="{{ campo.id_for_label }}_error">{% for e in campo.errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+{% if campo.widget_type == 'radioselect' or campo.widget_type == 'checkboxselectmultiple' %}</fieldset>{% else %}</div>{% endif %}

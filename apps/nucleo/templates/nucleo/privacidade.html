@@ -1,0 +1,36 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}Privacidade{% endblock %}
+{% block descricao %}Quais dados o sistema guarda, para quê e como são protegidos.{% endblock %}
+{% block largura %}texto{% endblock %}
+{% block conteudo %}
+<h1>Privacidade</h1>
+<p class="entrada">Este é um sistema de uso privado. Os dados servem apenas para o controle financeiro do titular da conta.</p>
+<h2>O que é guardado</h2>
+<ul>
+  <li>Nome, e-mail e a senha em formato irreversível.</li>
+  <li>Data, endereço IP e navegador dos acessos, para identificar uso indevido.</li>
+  <li>Saldo, metas, receitas, despesas, recorrências, cartões, faturas, compras parceladas, orçamentos, reservas, objetivos e investimentos que você cadastrar.</li>
+  <li>O nome ou apelido das pessoas com quem você divide contas. Use só o necessário.</li>
+  <li>Os comprovantes que você anexar, cifrados dentro do banco de dados.</li>
+  <li>Dos arquivos importados, só o nome, um resumo que identifica o arquivo e as linhas que você confirmou. O arquivo não é guardado. Enquanto você não confirma nem descarta, o conteúdo lido fica em espera.</li>
+  <li>O histórico das operações feitas na conta.</li>
+</ul>
+<h2>O que nunca é pedido</h2>
+<p>Senha de banco ou de cartão, CVV, PIN, token ou número completo de cartão.</p>
+<p>Se um arquivo importado trouxer o número completo do cartão, só os quatro últimos dígitos são gravados.</p>
+<h2>Por quanto tempo</h2>
+<ul>
+  <li>Lançamentos e histórico das operações: enquanto a conta existir.</li>
+  <li>Acessos: até 12 horas, ou 30 minutos sem uso.</li>
+  <li>Arquivo importado que você não confirmou nem descartou: 30 dias.</li>
+  <li>Registro técnico de funcionamento: os últimos 10 MB, sem senhas nem valores.</li>
+  <li>Cópias de segurança: a última de cada um dos 14 dias e de cada um dos 6 meses mais recentes com cópia, salvo se você mudar esses números.</li>
+</ul>
+<h2>Seus direitos</h2>
+<p>Em Seus dados, você pode baixar tudo o que a conta guarda ou excluir a conta. A exclusão apaga os lançamentos, os comprovantes e os acessos. Do histórico, resta só o tipo e a hora de cada operação, sem identificação. Você decide se as cópias deste computador também são apagadas.</p>
+<h2>Arquivos que você baixa</h2>
+<p>Relatórios e a exportação dos seus dados saem sem proteção de senha. Guarde-os em lugar seguro. As cópias de segurança saem cifradas e só abrem com a chave de recuperação.</p>
+<p>O sistema não consegue apagar arquivos que você já baixou ou levou para outro lugar.</p>
+<h2>Compartilhamento e cookies</h2>
+<p>O sistema não envia dados a terceiros nem usa rastreamento. São usados dois cookies essenciais: um mantém o acesso e o outro protege os formulários.</p>
+{% endblock %}

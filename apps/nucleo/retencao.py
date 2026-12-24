@@ -1,0 +1,25 @@
+"""Prazos de guarda. O que venceu é apagado ao abrir o sistema."""
+
+from datetime import timedelta
+
+from django.db import transaction
+from django.utils import timezone
+
+from apps.auditoria.servicos import registrar
+from apps.contas.models import LimiteTentativa
+from apps.importacao.models import LoteImportacao
+
+IMPORTACAO_ABANDONADA = timedelta(days=30)
+TENTATIVAS = timedelta(days=30)
+
+
+@transaction.atomic
+def limpar_vencidos() -> None:
+    agora = timezone.now()
+    LimiteTentativa.objects.filter(ultima_falha__lt=agora - TENTATIVAS).delete()
+    abandonados = LoteImportacao.objects.exclude(estado=LoteImportacao.Estado.IMPORTADO).filter(
+        criado_em__lt=agora - IMPORTACAO_ABANDONADA
+    )
+    for lote in abandonados.select_for_update():
+        registrar("importacao.descartada", usuario=lote.usuario, objeto=lote)
+        lote.delete()

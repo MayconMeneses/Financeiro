@@ -1,0 +1,15 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}Compras no cartão{% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><h1>Compras no cartão</h1><a class="botao" href="{% url 'cartoes:compra_nova' %}">Nova compra</a></div>
+<form class="filtros" role="search">
+  <div class="campo"><label for="q">Buscar</label><input id="q" name="q" type="search" value="{{ q }}" maxlength="80"></div>
+  <div class="campo"><label for="f-cartao">Cartão</label><select id="f-cartao" name="cartao"><option value="">Todos</option>{% for c in cartoes %}<option value="{{ c.pk }}"{% if c.pk|stringformat:"d" == cartao %} selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+  <button class="secundario">Filtrar</button>
+</form>
+{% if cortado %}<p class="mensagem warning">Há muitos resultados. Mostrando os 200 mais recentes.</p>{% endif %}
+<section class="painel" aria-label="Compras encontradas">
+{% if itens %}<ul class="linhas">{% for c in itens %}<li><div><a href="{% url 'cartoes:compra' c.pk %}">{{ c.descricao }}</a><p class="ajuda">{{ c.cartao }} · {{ c.categoria }}{% if c.data %} · {{ c.data|date:"d/m/Y" }}{% endif %}</p></div><div class="valores"><strong>{{ c.valor_total|reais }}</strong><span class="situacao">{% if c.cancelada_em %}Cancelada{% elif c.parcelas_total > 1 %}{{ c.parcelas_total }} parcelas{% else %}À vista{% endif %}</span></div></li>{% endfor %}</ul>
+{% else %}<p>Nenhuma compra encontrada.</p>{% endif %}</section>
+{% endblock %}

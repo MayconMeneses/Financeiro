@@ -1,0 +1,12 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}Parcelamentos existentes{% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><h1>Parcelamentos existentes</h1>{% if tem_cartao %}<a class="botao" href="{% url 'cartoes:parcelamento_existente' %}">Adicionar parcelamento</a>{% else %}<a class="botao" href="{% url 'cartoes:lista' %}">Cadastrar cartão</a>{% endif %}</div>
+<p class="entrada">Cadastre aqui o que já estava parcelado antes de usar o sistema. As parcelas pagas não mexem no saldo.</p>
+<dl class="numeros"><div><dt>Ainda comprometido em parcelas</dt><dd>{{ total|reais }}</dd></div><div><dt>Já pago nessas compras</dt><dd>{{ pago|reais }}</dd></div><div><dt>Compras parceladas</dt><dd>{{ itens|length }}</dd></div></dl>
+<section class="painel" aria-label="Compras parceladas">
+{% if itens %}<ul class="linhas">{% for p in itens %}<li><div><a href="{% url 'cartoes:compra' p.compra.pk %}">{{ p.compra.descricao }}</a><p class="ajuda">{{ p.compra.cartao }} · {{ p.pagas }} pagas, {{ p.pendentes|length }} restantes, de {{ p.compra.valor_total|reais }}{% if p.antecipadas %}, {{ p.antecipadas }} antecipadas{% endif %} · termina em {{ p.termino|date:"m/Y" }}</p></div><div class="valores"><strong>{{ p.pendente|reais }}</strong><span class="ajuda">{{ p.proxima.valor|reais }} por mês</span></div></li>{% endfor %}</ul>
+{% else %}<p>Nenhuma parcela pendente.</p>{% endif %}</section>
+{% include "cartoes/meses.html" with rotulo="Parcelas nos próximos meses" %}
+{% endblock %}

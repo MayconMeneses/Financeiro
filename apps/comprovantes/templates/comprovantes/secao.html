@@ -1,0 +1,8 @@
+{% load financas %}
+<section class="painel"><h2>Comprovantes</h2>
+{% if comprovantes %}<ul class="linhas">{% for c in comprovantes %}<li><a href="{% url 'comprovantes:abrir' c.pk %}">{{ c.nome }}</a><span>{{ c.tamanho|filesizeformat }}</span><a href="{% url 'comprovantes:remover' c.pk %}" aria-label="Remover {{ c.nome }}">Remover</a></li>{% endfor %}</ul>{% endif %}
+<form method="post" action="{% url 'comprovantes:enviar' %}" enctype="multipart/form-data" class="pilha">{% csrf_token %}
+  <div class="campo"><label for="alvo">Referente a</label><select id="alvo" name="alvo">{% if alvo %}<option value="{{ alvo }}:{{ item.pk }}">{{ rotulo }}</option>{% endif %}{% for p in partes %}{% if not p.estornado %}<option value="{{ parcela }}:{{ p.pk }}">{{ nome_parte|default:parcela|capfirst }} de {{ p.data|date:"d/m/Y" }}, {{ p.valor|reais }}</option>{% endif %}{% endfor %}</select></div>
+  <div class="campo"><label for="arquivo">Arquivo</label><input id="arquivo" name="arquivo" type="file" accept=".pdf,.jpg,.jpeg,.png" required aria-describedby="arquivo-ajuda"><p class="ajuda" id="arquivo-ajuda">PDF, JPG ou PNG, até 10 MB. Fica cifrado e não altera o saldo.</p></div>
+  <button class="secundario">Anexar comprovante</button>
+</form></section>

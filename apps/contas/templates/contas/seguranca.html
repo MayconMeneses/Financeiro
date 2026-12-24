@@ -1,0 +1,41 @@
+{% extends "nucleo/base.html" %}
+{% load auditoria_texto %}
+{% block titulo %}Segurança{% endblock %}
+{% block conteudo %}
+<h1>Segurança da conta</h1>
+<p><a href="{% url 'copias:lista' %}">Cópias de segurança</a> · <a href="{% url 'dados:dados' %}">Exportar os dados ou excluir a conta</a></p>
+<section class="painel">
+  <h2>Acessos abertos</h2>
+  <ul class="linhas">
+  {% for a in acessos %}
+    <li><div><strong>{{ a.navegador|default:"Navegador" }}</strong>{% if a.atual %} <span class="etiqueta">Este acesso</span>{% endif %}
+      <p class="ajuda">Última atividade: {{ a.ultima_atividade|date:"d/m/Y H:i" }}</p></div>
+      {% if not a.atual %}<form method="post" action="{% url 'contas:encerrar_acesso' a.pk %}">{% csrf_token %}<button class="secundario">Encerrar</button></form>{% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+<div class="colunas">
+  <section class="painel">
+    <h2>Trocar senha</h2>
+    <form method="post" action="{% url 'contas:trocar_senha' %}" class="pilha" novalidate>{% csrf_token %}
+      {% include "nucleo/formulario.html" with form=form_senha %}
+      <button class="botao">Trocar senha</button>
+    </form>
+  </section>
+  <section class="painel">
+    <h2>Códigos de recuperação</h2>
+    <p>Gerar novos códigos cancela os anteriores.</p>
+    <form method="post" action="{% url 'contas:gerar_codigos' %}" class="pilha" novalidate>{% csrf_token %}
+      {% include "nucleo/formulario.html" with form=form_codigos %}
+      <button class="secundario">Gerar novos códigos</button>
+    </form>
+  </section>
+</div>
+<section class="painel">
+  <h2>Atividade recente</h2>
+  <ul class="linhas">
+  {% for e in eventos %}<li><span>{{ e.operacao|operacao }}</span><time datetime="{{ e.momento|date:'c' }}">{{ e.momento|date:"d/m/Y H:i" }}</time></li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

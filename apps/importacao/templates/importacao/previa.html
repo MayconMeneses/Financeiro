@@ -1,0 +1,24 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}Prévia da importação{% endblock %}
+{% block conteudo %}
+<h1>Confira antes de gravar</h1>
+<p class="entrada">{{ lote.nome }}. Nada foi lançado ainda. Linhas duvidosas vêm marcadas como “Não importar”.</p>
+{% include "importacao/resumo.html" %}
+{% if resumo.erros %}<p class="mensagem error">{{ resumo.erros }} linha{{ resumo.erros|pluralize }} para importar com algo a corrigir. <a href="?ver=erros">Ver só essas</a></p>{% endif %}
+<form method="post" action="{% url 'importacao:categoria' lote.pk %}" class="painel em-linha">{% csrf_token %}
+<div class="campo"><label for="todas">Categoria para as linhas que estão sem</label>
+<select name="categoria" id="todas"><option value="">Escolha</option>{% for c in categorias %}<option value="{{ c.pk }}">{{ c }} ({{ c.get_natureza_display|lower }})</option>{% endfor %}</select></div>
+<button class="secundario">Aplicar</button></form>
+<nav class="acoes filtro-da-previa" aria-label="Mostrar linhas">{% for chave, v in vistas.items %}<a href="?ver={{ chave }}"{% if chave == vista %} aria-current="true"{% endif %}>{{ v.0 }}</a>{% endfor %}</nav>
+{% if pares %}
+<form method="post" class="pilha" novalidate>{% csrf_token %}
+<ul class="previa">{% for linha, form in pares %}{% include "importacao/linha.html" %}{% endfor %}</ul>
+<div class="acoes"><button class="botao" name="acao" value="salvar">Salvar esta página</button>
+<button class="secundario" name="acao" value="conferir">Salvar e ir para a confirmação</button></div></form>
+{% else %}<p>Nenhuma linha aqui.</p><p class="acoes"><a class="botao" href="{% url 'importacao:confirmar' lote.pk %}">Ir para a confirmação</a></p>{% endif %}
+{% if pagina.paginator.num_pages > 1 %}<nav class="acoes" aria-label="Páginas">
+{% if pagina.has_previous %}<a class="secundario" href="?ver={{ vista }}&amp;pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+<span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+{% if pagina.has_next %}<a class="secundario" href="?ver={{ vista }}&amp;pagina={{ pagina.next_page_number }}">Próxima</a>{% endif %}</nav>{% endif %}
+<p class="acoes"><a href="{% url 'importacao:colunas' lote.pk %}">Rever as colunas</a><a href="{% url 'importacao:descartar' lote.pk %}">Descartar importação</a></p>
+{% endblock %}

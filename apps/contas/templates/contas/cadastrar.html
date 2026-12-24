@@ -1,0 +1,11 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}Criar conta{% endblock %}
+{% block largura %}estreita{% endblock %}
+{% block conteudo %}
+<h1>Crie sua conta</h1>
+<p class="entrada">Este é o primeiro acesso. Depois dele, o cadastro fecha e ninguém mais pode criar uma conta.</p>
+<form method="post" class="pilha" novalidate>{% csrf_token %}
+  {% include "nucleo/formulario.html" %}
+  <button class="botao">Criar conta</button>
+</form>
+{% endblock %}

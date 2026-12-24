@@ -1,0 +1,36 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}{{ relatorio.titulo }}{% endblock %}
+{% block largura %}larga{% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><h1>{{ relatorio.titulo }}</h1><a class="secundario" href="{% url 'relatorios:lista' %}">Todos os relatórios</a></div>
+<p class="entrada">{{ relatorio.descricao }}</p>
+{% if form.fields %}
+<form class="filtros varios" method="get">
+  {% for campo in form %}<div class="campo"><label for="{{ campo.id_for_label }}">{{ campo.label }}</label>{{ campo }}{% if campo.errors %}<div class="erro" id="{{ campo.id_for_label }}_error">{% for e in campo.errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}</div>{% endfor %}
+  <button class="botao">Filtrar</button>
+</form>
+{% endif %}
+{% if colunas %}
+{% if linhas %}
+<nav class="acoes" aria-label="Baixar este relatório">
+  <a class="secundario" href="{% url 'relatorios:arquivo' relatorio.nome 'pdf' %}?{{ consulta }}" download>Baixar PDF</a>
+  <a class="secundario" href="{% url 'relatorios:arquivo' relatorio.nome 'excel' %}?{{ consulta }}" download>Baixar Excel</a>
+  <a class="secundario" href="{% url 'relatorios:arquivo' relatorio.nome 'csv' %}?{{ consulta }}" download>Baixar CSV</a>
+</nav>
+{% if grafico %}<section class="painel">{% include "graficos/grafico.html" with g=grafico %}</section>{% endif %}
+<section class="painel">
+  <div class="tabela{% if colunas|length > 3 %} larga{% endif %}{% if colunas|length > 8 %} extensa{% endif %}" role="region" aria-label="{{ relatorio.titulo }}" tabindex="0">
+  <table role="table">
+    <thead role="rowgroup"><tr role="row">{% for c in colunas %}<th role="columnheader" scope="col"{% if c.numerica %} class="numerica"{% endif %}>{{ c.titulo }}</th>{% endfor %}</tr></thead>
+    <tbody role="rowgroup">{% for linha in linhas %}{% include "relatorios/linha.html" %}{% endfor %}</tbody>
+    {% if totais %}<tfoot role="rowgroup">{% for linha in totais %}{% include "relatorios/linha.html" %}{% endfor %}</tfoot>{% endif %}
+  </table>
+  </div>
+  {% if cortadas %}<p><strong>Há mais {{ cortadas }} linhas.</strong> Os totais já contam todas. Para ver tudo, filtre ou baixe o arquivo.</p>{% endif %}
+  {% for nota in notas %}<p class="ajuda">{{ nota }}</p>{% endfor %}
+</section>
+{% else %}
+<section class="painel"><p>Nada encontrado com estes filtros.</p>{% for nota in notas %}<p class="ajuda">{{ nota }}</p>{% endfor %}</section>
+{% endif %}
+{% endif %}
+{% endblock %}

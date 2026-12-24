@@ -1,0 +1,16 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}Planejamento de {{ mes|date:"m/Y" }}{% endblock %}
+{% block conteudo %}
+<h1>Planejamento</h1>
+{% include "planejamento/abas.html" with aba="mes" %}
+{% include "nucleo/meses.html" %}
+<dl class="numeros"><div><dt>Recebido</dt><dd>{{ recebido|reais }}</dd></div><div><dt>Previsto a receber</dt><dd>{{ a_receber|reais }}</dd></div>{% if reembolsado %}<div><dt>Reembolsos recebidos</dt><dd>{{ reembolsado|reais }}</dd></div>{% endif %}<div><dt>Pago</dt><dd>{{ pago|reais }}</dd></div><div><dt>Previsto a pagar</dt><dd>{{ a_pagar|reais }}</dd></div><div><dt>Resultado previsto</dt><dd{% if resultado < 0 %} class="acima"{% endif %}>{{ resultado|reais }}</dd></div></dl>
+<section class="painel"><h2>Receitas</h2>{% if receitas %}<ul class="linhas">{% for r in receitas %}<li><a href="{% url 'receitas:detalhe' r.pk %}">{{ r.data_prevista|date:"d/m" }} · {{ r.descricao }}</a><span>{{ r.previsto|reais }} · {{ r.situacao|situacao:"receita" }}</span></li>{% endfor %}</ul>{% else %}<p>Nenhuma receita neste mês.</p>{% endif %}</section>
+<section class="painel"><h2>Contas</h2>{% if despesas %}<ul class="linhas">{% for d in despesas %}<li><a href="{% url 'despesas:detalhe' d.pk %}">{{ d.vencimento|date:"d/m" }} · {{ d.descricao }}</a><span>{{ d.previsto|reais }} · {{ d.situacao|situacao }}</span></li>{% endfor %}</ul>{% else %}<p>Nenhuma conta lançada neste mês.</p>{% endif %}</section>
+{% if faturas %}<section class="painel"><h2>Faturas</h2><ul class="linhas">{% for e in faturas %}<li><a href="{% url 'cartoes:fatura' e.fatura.pk %}">{{ e.fatura.vencimento|date:"d/m" }} · {{ e.fatura.cartao }}</a><span>{% if e.restante %}{{ e.restante|reais }} a pagar{% else %}{{ e.pago|reais }} pagos{% endif %}</span></li>{% endfor %}</ul></section>{% endif %}
+{% if antecipacoes %}<section class="painel"><h2>Parcelas antecipadas e pagas na hora</h2><ul class="linhas">{% for a in antecipacoes %}<li><a href="{% url 'cartoes:compra' a.compra.pk %}">{{ a.data|date:"d/m" }} · {{ a.compra.descricao }}</a><span>{{ a.valor|reais }}</span></li>{% endfor %}</ul></section>{% endif %}
+{% if projetadas %}<section class="painel"><h2>Contas que se repetem, ainda não lançadas</h2><ul class="linhas">{% for data, descricao, valor in projetadas %}<li><span>{{ data|date:"d/m" }} · {{ descricao }}</span><span>{{ valor|reais }} (previsão)</span></li>{% endfor %}</ul></section>{% endif %}
+{% if separados %}<section class="painel"><h2>Separado ou resgatado</h2><ul class="linhas">{% for e in separados %}<li><a href="{% url 'investimentos:detalhe' e.investimento_id %}">{{ e.data|date:"d/m" }} · {{ e.get_tipo_display }}: {{ e.investimento }}</a><span>{{ e.movimento.valor|reais }}</span></li>{% endfor %}</ul><p class="ajuda">Muda o saldo, mas não é receita nem despesa. Fica fora do resultado previsto.</p></section>{% endif %}
+<p class="ajuda">Cada conta entra no mês em que vence. Compras no cartão aparecem dentro da fatura. Previsões não alteram o saldo.</p>
+{% endblock %}

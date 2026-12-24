@@ -1,0 +1,6 @@
+<svg viewBox="0 0 280 168" role="img" aria-label="{{ g.titulo }}. Os valores estão na tabela abaixo.">
+  {% for guia in d.guias %}<line class="{% if guia.zero %}zero{% else %}guia{% endif %}" x1="4" x2="276" y1="{{ guia.y }}" y2="{{ guia.y }}"/>{% if not guia.zero %}<text class="valor" x="4" y="{{ guia.y|add:'-4' }}">{{ guia.texto }}</text>{% endif %}{% endfor %}
+  {% for grupo in d.grupos %}<g class="alvo"><title>{{ grupo.dica }}</title><rect class="area" x="{{ grupo.x }}" y="14" width="{{ grupo.largura }}" height="150"/>
+    {% for p in grupo.partes %}<rect class="{{ p.classe }}" x="{{ p.x }}" y="{{ p.y }}" width="{{ p.largura }}" height="{{ p.altura }}"/>{% endfor %}
+    {% if grupo.rotulo %}<text class="meio" x="{{ grupo.centro }}" y="162">{{ grupo.rotulo }}</text>{% endif %}</g>{% endfor %}
+</svg>

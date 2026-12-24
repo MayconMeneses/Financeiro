@@ -1,0 +1,8 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}Saldo e metas{% endblock %}
+{% block largura %}estreita{% endblock %}
+{% block conteudo %}
+<h1>{% if primeiro %}Vamos começar pelo saldo{% else %}Saldo e metas{% endif %}</h1>
+<p class="entrada">{% if primeiro %}Informe o que você tem hoje. Não é preciso importar nenhum arquivo.{% else %}Corrigir o saldo inicial recalcula todos os valores. A mudança fica no histórico.{% endif %}</p>
+<form method="post" class="pilha" novalidate>{% csrf_token %}{% include "nucleo/formulario.html" %}<button class="botao">Gravar</button></form>
+{% endblock %}

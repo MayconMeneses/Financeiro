@@ -1,0 +1,93 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block conteudo %}
+<h1>Olá, {{ user.nome }}</h1>
+<section class="livre{% if para_gastar < 0 %} estourou{% endif %}" aria-labelledby="t-livre">
+  <h2 id="t-livre">{% if para_gastar < 0 %}Você passou do que pode gastar{% else %}Livre para gastar{% endif %}</h2>
+  <p class="numero">{{ para_gastar|reais }}</p>
+  {% if orientacao.estourou %}
+  <p><strong>{{ orientacao.falta_para_fechar|reais }} acima do limite.</strong> Corte ou adie esse valor para fechar as contas. Para ainda guardar {{ config.meta_guardar|reais }}, são {{ orientacao.falta_para_meta|reais }}.{% if a_guardar %} Você também fixou {{ a_guardar|reais }} para guardar neste mês.{% endif %}</p>
+  {% elif para_gastar < 0 %}
+  <p>As contas fecham, mas você ainda quer guardar {{ a_guardar|reais }} e a sobra é de {{ livre.total|reais }}. <strong>Corte {{ falta_no_plano|reais }}</strong> ou <a href="{% url 'planejamento:guardar' %}">religue o ajuste automático</a>.</p>
+  {% elif orientacao.falta_para_meta %}
+  <p>As contas fecham. Faltam <strong>{{ orientacao.falta_para_meta|reais }}</strong> para guardar a sua meta de {{ config.meta_guardar|reais }}.</p>
+  {% else %}
+  <p>As contas fecham com {{ plano.valor|reais }} planejados para guardar{% if guardado_no_mes > 0 %}, e {{ guardado_no_mes|reais }} já guardados neste mês{% endif %}.</p>
+  {% endif %}
+  {% if plano_caiu %}<p>O valor a guardar caiu de {{ ultimo_ajuste.anterior|reais }} para {{ ultimo_ajuste.novo|reais }} para cobrir as contas. <a href="{% url 'planejamento:guardar' %}">Ver ou desfazer</a></p>{% endif %}
+  {% if plano_pela_sobra is not None %}<p>O valor a guardar foi calculado quando a sobra era maior. Pela sobra de agora, seriam {{ plano_pela_sobra|reais }}. <a href="{% url 'planejamento:recalcular' %}">Recalcular</a></p>{% endif %}
+  <details><summary>Como chegamos a esse valor</summary>
+    <dl class="conta">
+      <div><dt>Saldo atual</dt><dd>{{ livre.saldo|reais }}</dd></div>
+      <div><dt>Contas atrasadas</dt><dd>− {{ livre.atrasadas|reais }}</dd></div>
+      <div><dt>Contas até {{ limite|date:"d/m" }}</dt><dd>− {{ livre.a_vencer|reais }}</dd></div>
+      <div><dt>Faturas fechadas e atuais</dt><dd>− {{ livre.faturas|reais }}</dd></div>
+      <div><dt>Orçamento essencial ainda não usado</dt><dd>− {{ livre.orcamento_essencial|reais }}</dd></div>
+      {% if livre.reservado %}<div><dt><a href="{% url 'reservas:painel' %}">Reserva e objetivos</a></dt><dd>− {{ livre.reservado|reais }}</dd></div>{% endif %}
+      <div class="total"><dt>Sobra depois das contas</dt><dd>{{ livre.total|reais }}</dd></div>
+      <div><dt>{% if guardado_no_mes > 0 %}Falta guardar neste mês, de {{ plano.valor|reais }} planejados{% else %}Planejado para guardar neste mês{% endif %}</dt><dd>− {{ a_guardar|reais }}</dd></div>
+      <div class="total"><dt>Livre para gastar</dt><dd>{{ para_gastar|reais }}</dd></div>
+    </dl>
+    <p class="ajuda">{% if por_recebimento %}{{ limite|date:"d/m/Y" }} é a data do seu próximo recebimento previsto.{% else %}Sem recebimento previsto, consideramos os próximos 30 dias.{% endif %} Receitas previstas não entram na conta. {% if parcelas_futuras %}Há mais {{ parcelas_futuras|reais }} em parcelas de faturas futuras. {% endif %}{% if essencial_seguinte %}O orçamento essencial do mês seguinte, de {{ essencial_seguinte|reais }}, ainda não foi descontado. {% endif %}{% if livre.reservado %}O valor reservado continua no saldo e só sai se você retirar.{% endif %}</p>
+  </details>
+</section>
+<div class="acoes">
+  <a class="botao" href="{% url 'despesas:nova' %}">Adicionar despesa</a>
+  <a class="secundario" href="{% url 'receitas:nova' %}">Adicionar receita</a>
+  <a class="secundario" href="{% url 'cartoes:compra_nova' %}">Compra no cartão</a>
+  <a class="secundario" href="{% url 'despesas:lista' %}?situacao=pendente">Registrar pagamento</a>
+  <a class="secundario" href="{% url 'cartoes:lista' %}">Ver faturas</a>
+  <a class="secundario" href="{% url 'reservas:painel' %}">Guardar dinheiro</a>
+</div>
+<section aria-labelledby="t-numeros"><h2 id="t-numeros" class="so-leitor">Indicadores</h2>
+<dl class="numeros">
+  <div><dt>Saldo atual</dt><dd{% if livre.saldo < 0 %} class="acima"{% endif %}>{{ livre.saldo|reais }}</dd></div>
+  <div><dt>Recebido neste mês</dt><dd>{{ recebido_no_mes|reais }}</dd></div>
+  <div><dt>Gastos do mês, pagos e a pagar</dt><dd{% if gasto_no_mes > recebido_no_mes %} class="acima"{% endif %}>{{ gasto_no_mes|reais }}</dd></div>
+  <div><dt>Pago em contas no mês</dt><dd>{{ pago_no_mes|reais }}</dd></div>
+  <div><dt>Contas pendentes</dt><dd>{{ pendentes_total|reais }}</dd></div>
+  <div><dt>Contas atrasadas</dt><dd{% if livre.atrasadas %} class="acima"{% endif %}>{{ livre.atrasadas|reais }}</dd></div>
+  <div><dt>Comprometido em cartões</dt><dd>{{ em_cartoes|reais }}</dd></div>
+  <div><dt>Em faturas futuras</dt><dd>{{ parcelas_futuras|reais }}</dd></div>
+  <div><dt>Reserva de emergência</dt><dd>{{ reserva_total|reais }}</dd></div>
+  <div><dt>Em objetivos</dt><dd>{{ objetivos_total|reais }}</dd></div>
+  <div><dt>Reservado no saldo</dt><dd>{{ livre.reservado|reais }}</dd></div>
+</dl>
+{% if gasto_no_mes > recebido_no_mes %}<p class="acima">Os gastos do mês passaram do que você recebeu.</p>{% endif %}
+</section>
+{% if avisos %}
+<section class="painel"><h2>Alertas</h2>
+  <ul class="linhas">{% for a in avisos %}<li{% if a.urgente %} class="acima"{% endif %}><a href="{{ a.url }}">{{ a.texto }}</a></li>{% endfor %}</ul>
+  <p><a href="{% url 'alertas:lista' %}">{% if mais_avisos %}Ver mais {{ mais_avisos }}{% else %}Ver e configurar alertas{% endif %}</a></p>
+</section>
+{% endif %}
+{% if atrasadas %}
+<section class="painel alerta"><h2>Contas atrasadas: {{ livre.atrasadas|reais }}</h2>
+  <ul class="linhas">{% for d in atrasadas %}<li><a href="{% url 'despesas:detalhe' d.pk %}">{{ d.descricao }}</a><span>venceu em {{ d.vencimento|date:"d/m/Y" }} · {{ d.restante|reais }}</span></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% if faturas %}
+<section class="painel"><h2>Faturas de cartão: {{ livre.faturas|reais }}</h2>
+  <ul class="linhas">{% for e in faturas %}<li><a href="{% url 'cartoes:fatura' e.fatura.pk %}">{{ e.fatura.cartao }}</a><span><span class="situacao {{ e.situacao }}">{{ e.situacao|fatura }}</span> · vence {{ e.fatura.vencimento|date:"d/m/Y" }} · {{ e.restante|reais }}</span></li>{% endfor %}</ul>
+</section>
+{% endif %}
+<div class="colunas">{% for g in graficos %}<section class="painel">{% include "graficos/grafico.html" %}</section>{% endfor %}</div>
+{% if mais_graficos %}<details class="mais-graficos"><summary>Mais gráficos: saldo, reserva, cartões e comparação entre meses</summary>
+<div class="colunas">{% for g in mais_graficos %}<section class="painel">{% include "graficos/grafico.html" %}</section>{% endfor %}</div></details>{% endif %}
+<div class="colunas">
+<section class="painel"><h2>Próximos vencimentos</h2>
+  {% if proximas %}<ul class="linhas">{% for d in proximas %}<li><a href="{% url 'despesas:detalhe' d.pk %}">{{ d.descricao }}</a><span>{{ d.vencimento|date:"d/m/Y" }} · {{ d.restante|reais }}</span></li>{% endfor %}</ul>
+  {% else %}<p>Nenhuma conta a vencer. Cadastre uma despesa ou uma <a href="{% url 'recorrencias:nova' %}">conta que se repete</a>.</p>{% endif %}
+</section>
+<section class="painel"><h2>A seguir</h2>
+  <ul class="linhas">
+    <li>{% if proximo_recebimento %}<a href="{% url 'receitas:detalhe' proximo_recebimento.pk %}">Receber: {{ proximo_recebimento.descricao }}</a><span>{{ proximo_recebimento.data_prevista|date:"d/m/Y" }} · {{ proximo_recebimento.restante|reais }}</span>{% else %}<span>Nenhum recebimento previsto</span><a href="{% url 'receitas:nova' %}">Prever um recebimento</a>{% endif %}</li>
+    {% if proxima_fatura %}<li><a href="{% url 'cartoes:fatura' proxima_fatura.fatura.pk %}">Próxima fatura: {{ proxima_fatura.fatura.cartao }}</a><span>{{ proxima_fatura.fatura.vencimento|date:"d/m/Y" }} · {{ proxima_fatura.restante|reais }}</span></li>{% endif %}
+    {% for i in estourados %}<li class="acima"><a href="{% url 'orcamento:quadro' %}">Orçamento de {{ i.categoria }}</a><span>{{ i.linha.excesso|reais }} acima do limite</span></li>{% endfor %}
+    {% for s in economias %}<li><a href="{% url 'sobras:lista' %}">Economia em {{ s.despesa.descricao }}</a><span class="economia">{{ s.economia|reais }}</span></li>{% endfor %}
+    {% for g in objetivos %}<li><a href="{% url 'reservas:detalhe' g.cofre.pk %}">{{ g.cofre }}</a><span>{{ g.total|reais }} de {{ g.meta|reais }} ({{ g.percentual }}%)</span></li>{% endfor %}
+  </ul>
+  <p><a href="{% url 'relatorios:lista' %}">Ver todos os relatórios</a></p>
+</section>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}Categorias{% endblock %}
+{% block conteudo %}
+<h1>Categorias</h1>
+<div class="colunas">
+{% for rotulo, itens in grupos %}
+<section class="painel"><h2>{{ rotulo }}</h2><ul class="linhas">{% for c in itens %}<li><a href="{% url 'categorias:editar' c.pk %}">{{ c }}</a><span>{% if c.arquivada %}Arquivada{% elif c.essencial %}Essencial{% endif %}</span></li>{% endfor %}</ul></section>
+{% endfor %}
+</div>
+<section class="painel"><h2>Nova categoria</h2><form method="post" class="pilha" novalidate>{% csrf_token %}{% include "nucleo/formulario.html" %}<button class="botao">Criar categoria</button></form></section>
+{% endblock %}

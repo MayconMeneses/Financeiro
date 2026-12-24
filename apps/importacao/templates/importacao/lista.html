@@ -1,0 +1,17 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}Importar arquivo{% endblock %}
+{% block conteudo %}
+<h1>Importar arquivo</h1>
+<p class="entrada">Traga o extrato ou a fatura do banco. Você confere tudo antes de gravar.</p>
+<form method="post" enctype="multipart/form-data" class="pilha painel" novalidate>{% csrf_token %}{% include "nucleo/formulario.html" %}
+<div class="acoes"><button class="botao">Ler arquivo</button></div></form>
+<p class="ajuda">Baixe o arquivo no aplicativo do banco. Nunca informe senha aqui. CSV e Excel dão o melhor resultado; PDF só funciona quando tem texto, não foto.</p>
+{% if lotes %}
+<section class="painel"><h2>Seus arquivos</h2>
+<ul class="lancamentos">{% for lote in lotes %}
+<li><div><a href="{% url 'importacao:detalhe' lote.pk %}">{{ lote.nome }}</a>
+<p class="ajuda">{% if lote.cartao %}Fatura {{ lote.cartao.nome }}{% else %}Extrato da conta{% endif %}, enviado em {{ lote.criado_em|date:"d/m/Y" }}</p></div>
+<div class="valores"><span class="situacao">{{ lote.get_estado_display }}</span></div></li>
+{% endfor %}</ul></section>
+{% endif %}
+{% endblock %}

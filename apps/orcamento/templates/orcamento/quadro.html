@@ -1,0 +1,17 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}Orçamento de {{ mes|date:"m/Y" }}{% endblock %}
+{% block conteudo %}
+<h1>Orçamento</h1>
+{% include "nucleo/meses.html" %}
+<dl class="numeros"><div><dt>Orçado</dt><dd>{{ orcado|reais }}</dd></div><div><dt>Usado e já lançado</dt><dd>{{ usado|reais }}</dd></div><div><dt>Ainda pode gastar</dt><dd>{{ restante|reais }}</dd></div>{% if excesso %}<div><dt>Acima do limite</dt><dd class="acima">{{ excesso|reais }}</dd></div>{% endif %}{% if economia %}<div><dt>Economia em contas</dt><dd class="economia">{{ economia|reais }}</dd></div>{% endif %}</dl>
+{% if itens %}<ul class="linhas orcamentos">{% for i in itens %}<li>
+  <div class="cabecalho"><h3>{{ i.categoria }}</h3><span class="ajuda">{% if i.essencial %}Essencial{% else %}Não essencial{% endif %}</span></div>
+  <progress class="{% if i.linha.excesso %}estourado{% elif i.linha.percentual >= aviso_em %}perto{% endif %}" max="100" value="{% if i.linha.excesso %}100{% else %}{{ i.linha.percentual }}{% endif %}" aria-label="{{ i.categoria }}: {{ i.linha.percentual }}% usado"></progress>
+  <p>{{ i.linha.gasto.usado|reais }} de {{ i.linha.orcado|reais }}{% if i.linha.gasto.lancado %}, sendo {{ i.linha.gasto.lancado|reais }} a pagar{% endif %}. {% if i.linha.excesso %}<strong class="acima">{{ i.linha.excesso|reais }} acima do limite.</strong>{% else %}Ainda pode gastar <strong>{{ i.linha.restante|reais }}</strong>.{% endif %}</p>
+  {% if not passado %}<div class="acoes"><a class="secundario" href="{% url 'orcamento:definir' i.categoria.pk %}?mes={{ mes|date:'Y-m' }}" aria-label="Alterar orçamento de {{ i.categoria }}">Alterar</a>{% if corrente and i.linha.excesso %}<a class="secundario" href="{% url 'orcamento:remanejar' i.categoria.pk %}" aria-label="Ver de onde tirar para {{ i.categoria }}">Ver de onde tirar</a>{% endif %}</div>{% endif %}
+</li>{% endfor %}</ul>{% else %}<section class="painel"><p>Nenhuma categoria com orçamento neste mês.{% if not passado %} Escolha uma abaixo para começar.{% endif %}</p></section>{% endif %}
+{% if sem_orcamento %}<section class="painel"><h2>Gastos sem orçamento</h2><ul class="linhas">{% for i in sem_orcamento %}<li><span>{{ i.categoria }}: {{ i.linha.gasto.usado|reais }}</span>{% if not passado %}<a href="{% url 'orcamento:definir' i.categoria.pk %}?mes={{ mes|date:'Y-m' }}" aria-label="Definir orçamento de {{ i.categoria }}">Definir</a>{% endif %}</li>{% endfor %}</ul></section>{% endif %}
+{% if not passado and outras %}<section class="painel"><h2>Outras categorias</h2><ul class="linhas">{% for c in outras %}<li><span>{{ c }}</span><a href="{% url 'orcamento:definir' c.pk %}?mes={{ mes|date:'Y-m' }}" aria-label="Definir orçamento de {{ c }}">Definir</a></li>{% endfor %}</ul></section>{% endif %}
+<p class="ajuda">Contam só a sua parte das contas divididas e uma parcela por mês das compras parceladas. O orçamento avisa, mas nunca impede um lançamento.</p>
+{% endblock %}

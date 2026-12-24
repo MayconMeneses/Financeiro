@@ -1,0 +1,9 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block largura %}estreita{% endblock %}
+{% block conteudo %}
+<h1>{{ titulo }}</h1>
+{% if ajuste %}<p class="entrada">Vale para as contas de hoje em diante que ainda não têm pagamento.</p>{% endif %}
+<form method="post" class="pilha" novalidate>{% csrf_token %}{% include "nucleo/formulario.html" %}
+<div class="acoes"><button class="botao">Salvar</button><a class="secundario" href="{% url 'recorrencias:lista' %}">Voltar</a></div></form>
+{% endblock %}

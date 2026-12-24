@@ -1,0 +1,8 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block largura %}estreita{% endblock %}
+{% block conteudo %}
+<h1>{{ titulo }}</h1>
+<form method="post" class="pilha" novalidate>{% csrf_token %}{% include "nucleo/formulario.html" %}
+<div class="acoes"><button class="botao">Salvar</button><a class="secundario" href="{% if item %}{% url 'receitas:detalhe' item.pk %}{% else %}{% url 'receitas:lista' %}{% endif %}">Voltar</a></div></form>
+{% endblock %}

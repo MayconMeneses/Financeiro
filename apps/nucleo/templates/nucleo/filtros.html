@@ -1,0 +1,10 @@
+{% load financas %}
+{% include "nucleo/meses.html" %}
+<form class="filtros" role="search">
+  <input type="hidden" name="mes" value="{{ mes|date:'Y-m' }}">
+  <div class="campo"><label for="q">Buscar</label><input id="q" name="q" type="search" value="{{ q }}" maxlength="80"></div>
+  <div class="campo"><label for="f-categoria">Categoria</label><select id="f-categoria" name="categoria"><option value="">Todas</option>{% for c in categorias %}<option value="{{ c.pk }}"{% if c.pk|stringformat:"d" == categoria %} selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+  <div class="campo"><label for="f-situacao">Situação</label><select id="f-situacao" name="situacao"><option value="">Todas</option>{% for s in situacoes %}<option value="{{ s }}"{% if s == situacao %} selected{% endif %}>{{ s|situacao:natureza }}</option>{% endfor %}</select></div>
+  <button class="secundario">Filtrar</button>
+</form>
+{% if cortado %}<p class="mensagem warning">Há muitos resultados. Mostrando os 200 mais recentes.</p>{% endif %}

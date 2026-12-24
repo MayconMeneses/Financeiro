@@ -1,0 +1,10 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}Códigos de recuperação{% endblock %}
+{% block largura %}estreita{% endblock %}
+{% block conteudo %}
+<h1>Guarde seus códigos</h1>
+<p class="entrada">Eles são a forma de voltar à conta se você esquecer a senha. <strong>Esta é a única vez que aparecem.</strong></p>
+<ol class="codigos">{% for c in codigos %}<li><code>{{ c }}</code></li>{% endfor %}</ol>
+<p>Anote em papel ou em um gerenciador de senhas. Cada código funciona uma vez.{% if not primeiro %} Os códigos anteriores deixaram de valer.{% endif %}</p>
+<p><a class="botao" href="{% url 'nucleo:inicio' %}">Já guardei os códigos</a></p>
+{% endblock %}

@@ -1,0 +1,15 @@
+.rolavel { overflow-x: auto; }
+.rolavel table { border-collapse: collapse; font-size: .92rem; }
+.rolavel th, .rolavel td { padding: .4rem .6rem; border-top: 1px solid var(--linha); text-align: left; white-space: nowrap; }
+.em-linha { display: flex; flex-wrap: wrap; align-items: end; gap: var(--e2); }
+.em-linha .campo { flex: 1 1 16rem; margin: 0; }
+.previa { list-style: none; margin: 0; padding: 0; }
+.linha-da-previa { background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); padding: var(--e2); margin-bottom: var(--e2); }
+.linha-da-previa.com-erro { border: 2px solid var(--erro); }
+.resumo-da-linha { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--e2); overflow-wrap: anywhere; }
+.resumo-da-linha span { font-weight: 600; white-space: nowrap; }
+.linha-da-previa .colunas { row-gap: var(--e1); margin-top: var(--e1); }
+.confirmar-importacao { margin-bottom: var(--e2); }
+.aviso-da-linha { background: #fdf3d6; border-radius: var(--raio); padding: .4rem .6rem; margin: .4rem 0; }
+.filtro-da-previa a { display: inline-flex; align-items: center; min-height: 44px; }
+.filtro-da-previa a[aria-current] { font-weight: 700; text-decoration: none; }

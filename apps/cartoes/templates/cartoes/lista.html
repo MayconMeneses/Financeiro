@@ -1,0 +1,24 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}Cartões{% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><h1>Cartões</h1>{% if cartoes %}<a class="botao" href="{% url 'cartoes:compra_nova' %}">Nova compra</a>{% endif %}</div>
+{% if faltam_iniciais %}
+<section class="painel"><h2>Comece pelos seus cartões</h2>
+  <p>Inter: fecha dia 24 e vence dia 1. Nubank: fecha dia 1 e vence dia 7. Você pode mudar depois. O sistema nunca pede número, senha nem CVV.</p>
+  <form method="post" action="{% url 'cartoes:iniciais' %}" class="acoes">{% csrf_token %}<button class="botao">Cadastrar Inter e Nubank</button><a class="secundario" href="{% url 'cartoes:cartao_novo' %}">Cadastrar outro</a></form>
+</section>
+{% else %}
+<dl class="numeros"><div><dt>Total comprometido nos cartões</dt><dd>{{ total|reais }}</dd></div></dl>
+{% for c in cartoes %}
+<section class="painel{% if c.acima %} alerta{% endif %}"><h2><a href="{% url 'cartoes:cartao' c.cartao.pk %}">{{ c.cartao }}</a></h2>
+  {% if c.acima %}<p class="acima">{{ c.acima|reais }} acima do limite de {{ c.cartao.limite|reais }}</p>{% endif %}
+  <ul class="linhas">{% for e in c.exigiveis %}<li><div><a href="{% url 'cartoes:fatura' e.fatura.pk %}">Fatura de {{ e.fatura.vencimento|date:"F"|lower }}</a><p class="ajuda">Fecha {{ e.fatura.fechamento|date:"d/m" }}, vence {{ e.fatura.vencimento|date:"d/m" }}</p></div><div class="valores"><strong>{{ e.restante|reais }}</strong><span class="situacao {{ e.situacao }}">{{ e.situacao|fatura }}</span></div></li>{% endfor %}</ul>
+  <p class="ajuda">Comprometido com as próximas parcelas: {{ c.usado|reais }}{% if c.livre is not None %}. Limite livre calculado: {{ c.livre|reais }}{% endif %}</p>
+</section>
+{% endfor %}
+<div class="acoes"><a class="secundario" href="{% url 'cartoes:parcelamentos' %}">Parcelamentos existentes</a><a class="secundario" href="{% url 'cartoes:compras' %}">Todas as compras</a><a class="secundario" href="{% url 'cartoes:cartao_novo' %}">Novo cartão</a></div>
+{% include "cartoes/meses.html" with rotulo="Faturas nos próximos meses" %}
+{% if arquivados %}<section class="painel"><h2>Arquivados</h2><ul class="linhas">{% for c in arquivados %}<li><a href="{% url 'cartoes:cartao' c.pk %}">{{ c }}</a></li>{% endfor %}</ul></section>{% endif %}
+{% endif %}
+{% endblock %}

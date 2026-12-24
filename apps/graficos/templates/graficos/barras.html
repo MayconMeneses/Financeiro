@@ -1,0 +1,7 @@
+<ul class="barras">{% for i in d.itens %}<li>
+  <span class="nome">{{ i.nome }}</span><span class="medida"><strong>{{ i.texto }}</strong>{% if i.de %} {{ i.de }}{% endif %}{% if i.texto_anterior %} · antes {{ i.texto_anterior }}{% endif %}</span>
+  <svg viewBox="0 0 300 {% if i.anterior is not None %}20{% else %}12{% endif %}" preserveAspectRatio="none" aria-hidden="true"{% if i.anterior is not None %} class="dupla"{% endif %}>
+    <rect class="fundo" width="300" height="12"/><rect class="serie-1" width="{{ i.dentro }}" height="12"/>{% if i.fora %}<rect class="estouro" x="{{ i.inicio_fora }}" width="{{ i.fora }}" height="12"/>{% endif %}{% if i.anterior is not None %}<rect class="antes" y="14" width="{{ i.anterior }}" height="6"/>{% endif %}{% if i.limite %}<line class="marca-limite" x1="{{ i.limite }}" x2="{{ i.limite }}" y1="0" y2="12"/>{% endif %}
+  </svg>
+  {% if i.passou %}<span class="acima">{{ i.passou }}</span>{% endif %}
+</li>{% endfor %}</ul>

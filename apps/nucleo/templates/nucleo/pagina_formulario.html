@@ -1,0 +1,11 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block largura %}estreita{% endblock %}
+{% block conteudo %}
+<h1>{{ titulo }}</h1>
+{% if explicacao %}<p class="entrada">{{ explicacao }}</p>{% endif %}
+{% if sem_cartao %}<p class="mensagem warning">Cadastre um cartão antes. <a href="{% url 'cartoes:lista' %}">Ir para Cartões</a></p>{% endif %}
+{% if aviso %}<p class="mensagem warning">{{ aviso }} <a href="{{ aviso_url }}">{{ aviso_link }}</a></p>{% endif %}
+<form method="post" class="pilha" novalidate>{% csrf_token %}{% include "nucleo/formulario.html" %}
+<div class="acoes"><button class="botao">{{ botao|default:"Salvar" }}</button><a class="secundario" href="{{ voltar }}">Voltar</a></div></form>
+{% endblock %}

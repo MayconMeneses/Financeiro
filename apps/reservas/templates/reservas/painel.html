@@ -1,0 +1,25 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}Reserva e objetivos{% endblock %}
+{% block conteudo %}
+<h1>Dinheiro guardado</h1>
+{% include "reservas/abas.html" with aba="reservas" %}
+<dl class="numeros"><div><dt>Reservado no saldo</dt><dd>{{ livre.reservado|reais }}</dd></div><div><dt>Separado fora do saldo</dt><dd>{{ fora|reais }}</dd></div><div><dt>Total que você tem</dt><dd>{{ patrimonio|reais }}</dd></div><div><dt>Sobra depois das contas</dt><dd{% if livre.total < 0 %} class="acima"{% endif %}>{{ livre.total|reais }}</dd></div></dl>
+{% if livre.total <= 0 %}<p class="mensagem warning">Seu orçamento está comprometido: {% if livre.total < 0 %}faltam {{ orientacao.falta_para_fechar|reais }} para fechar as contas{% else %}as contas usam todo o saldo{% endif %}. Por isso não há sugestão para guardar agora. <a href="{% url 'planejamento:recebimento' %}">Ver o que pesa</a></p>
+{% elif partes %}<section class="painel"><h2>Sugestão para guardar {{ total_sugerido|reais }}</h2>
+<ul class="linhas">{% for g, valor in partes %}<li><span>{{ g.cofre }}</span><strong>{{ valor|reais }}</strong></li>{% endfor %}</ul>
+<p class="ajuda">{% if base.mensal %}Primeiro um mês de despesas essenciais na reserva, depois os objetivos por prioridade.{% else %}Primeiro o que os objetivos com prazo pedem neste mês, depois a reserva. Com despesas essenciais registradas, a reserva passa a vir antes.{% endif %} Nada muda sem a sua aprovação.</p>
+<form method="post" action="{% url 'reservas:distribuir' %}">{% csrf_token %}<input type="hidden" name="visto" value="{{ visto }}"><button class="botao">Aprovar e guardar</button></form></section>{% endif %}
+<section class="painel"><h2>Reserva de emergência</h2>
+{% if reserva %}{% include "reservas/progresso.html" with g=reserva %}{% if not reserva.meta %}<p class="ajuda">Ainda não há meta. Informe um valor ou preencha o orçamento essencial.</p>{% endif %}
+<div class="acoes"><a class="secundario" href="{% url 'reservas:detalhe' reserva.cofre.pk %}">Ver reserva</a><a class="secundario" href="{% url 'reservas:guardar' reserva.cofre.pk %}">Guardar na reserva</a></div>
+{% else %}<p>Você ainda não tem uma reserva cadastrada.</p><a class="botao" href="{% url 'reservas:reserva' %}">Criar reserva</a>{% endif %}</section>
+<section class="painel"><h2>Objetivos</h2>
+{% if passa_do_plano and livre.total > 0 %}<p class="acima">Os objetivos com prazo pedem {{ pedem|reais }} neste mês, {{ passa_do_plano|reais }} a mais do que o seu plano ainda tem para guardar.</p>{% endif %}
+{% for g in objetivos %}<article class="objetivo"><h3><a href="{% url 'reservas:detalhe' g.cofre.pk %}">{{ g.cofre }}</a></h3>{% include "reservas/progresso.html" %}
+{% if g.vencido %}<p class="acima">O prazo venceu em {{ g.cofre.prazo|date:"d/m/Y" }}.</p>{% elif g.falta_no_mes %}<p class="ajuda">Para {{ g.cofre.prazo|date:"d/m/Y" }}, guarde mais {{ g.falta_no_mes|reais }} neste mês.</p>{% endif %}</article>
+{% empty %}<p>Nenhum objetivo ainda.</p>{% endfor %}
+<div class="acoes"><a class="secundario" href="{% url 'reservas:objetivo_novo' %}">Novo objetivo</a></div></section>
+{% if futuras %}<section class="painel"><h2>Despesas futuras</h2><p>{{ futuras.total|reais }} reservados.</p><p class="ajuda">Quando a despesa chegar, retire o valor antes de registrá-la.</p><div class="acoes"><a class="secundario" href="{% url 'reservas:detalhe' futuras.cofre.pk %}">Ver despesas futuras</a></div></section>{% endif %}
+{% if arquivados %}<section class="painel"><h2>Objetivos arquivados</h2><ul class="linhas">{% for c in arquivados %}<li><a href="{% url 'reservas:detalhe' c.pk %}">{{ c }}</a><span>{{ c.arquivado_em|date:"d/m/Y" }}</span></li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

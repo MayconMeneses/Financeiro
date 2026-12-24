@@ -1,0 +1,98 @@
+# Manual de administração
+
+Para usar o sistema no dia a dia, abra **Ajuda**, dentro dele. Este manual trata de instalar, atualizar, configurar e resolver problemas.
+
+## Instalar
+
+1. Instale o **Python 3.14** e o **PostgreSQL 18**, para Windows, dos sites oficiais. No PostgreSQL, a pasta padrão evita configuração extra.
+2. Copie a pasta do sistema para o computador.
+3. Com internet, abra `instalar.cmd` e espere a mensagem "Pronto".
+4. Abra `iniciar.cmd` e acesse <http://localhost:8400>.
+
+O `instalar.cmd` cria um banco só do sistema em `C:\FinanceiroDados`, na porta 5434, com senhas aleatórias. Outros bancos do computador não são tocados. Se já houver dados seus em outro computador, siga [recuperacao.md](recuperacao.md) antes de criar uma conta.
+
+## Atualizar
+
+1. Feche a janela do sistema.
+2. Guarde a pasta atual com outro nome, por exemplo `Financeiro-anterior`.
+3. Coloque a versão nova no lugar.
+4. Abra `instalar.cmd`.
+
+Antes de mexer no banco, ele faz uma cópia de segurança e testa a restauração. Se algo falhar, a atualização para e os dados continuam como estavam.
+
+**Voltar à versão anterior:** feche o sistema, traga de volta a pasta antiga e abra o `restaurar.cmd` dela, escolhendo a cópia feita na atualização. O que foi lançado depois dessa cópia fica no banco guardado, fora do uso.
+
+## Ambientes
+
+| Ambiente | Abrir | Endereço | Dados |
+|---|---|---|---|
+| Real | `iniciar.cmd` | `localhost:8400` | Seus dados |
+| Demonstração | `iniciar.cmd demo` | `localhost:8401` | Fictícios |
+| Desenvolvimento | `iniciar.cmd dev` | `localhost:8402` | Fictícios |
+
+Cada um tem banco, senhas e contas próprios. Para preparar os dois últimos: `instalar.cmd demo` e `instalar.cmd dev`.
+
+## Contas
+
+O sistema aceita uma conta. Quem criou essa conta é o responsável pelas cópias de segurança.
+
+Se a senha e os códigos de recuperação se perderem, rode no PowerShell, na pasta do sistema:
+
+```
+$env:FIN_AMBIENTE = "real"; .venv\Scripts\python manage.py redefinir_senha SEU_EMAIL
+```
+
+## Configuração
+
+Os arquivos ficam em `C:\FinanceiroDados\segredos`: `real.env` para o sistema e `real.dono.env` para migrações e cópias. Feche o sistema antes de editar.
+
+| Item | Para que serve | Padrão |
+|---|---|---|
+| `FIN_COPIAS_DIAS` | Dias com uma cópia guardada | 14 |
+| `FIN_COPIAS_MESES` | Meses com uma cópia guardada | 6 |
+| `FIN_COPIAS_DESTINO` | Segunda pasta das cópias. Use `copia.py destino real PASTA` | nenhuma |
+| `FIN_HTTPS` | `1` liga as proteções de conexão segura. Só com hospedagem | 0 |
+| `FIN_ENDERECOS` | Endereços aceitos, separados por vírgula | `localhost,127.0.0.1` |
+| `FIN_CODIGO_INSTALACAO` | Código pedido para criar conta. Obrigatório com `FIN_HTTPS=1` | nenhum |
+
+**Não altere** `FIN_CHAVE_SECRETA`, `FIN_CHAVE_COMPROVANTES` e `FIN_CHAVE_COPIAS`: comprovantes e cópias deixariam de abrir.
+
+Duas opções são variáveis do Windows, e não linhas do arquivo: `FIN_PG_BIN`, se o PostgreSQL estiver em outra pasta, e `FIN_DADOS`, para usar outra pasta de dados.
+
+## Comandos
+
+Todos na pasta do sistema.
+
+| Tarefa | Comando |
+|---|---|
+| Copiar agora | `.venv\Scripts\python scripts\copia.py agora real` |
+| Testar a restauração | `.venv\Scripts\python scripts\copia.py testar real` |
+| Voltar a uma cópia | `restaurar.cmd` |
+| Iniciar, parar ou consultar o banco | `.venv\Scripts\python scripts\banco.py iniciar` (ou `parar`, `estado`) |
+
+## Acompanhar
+
+| Onde | O que mostra |
+|---|---|
+| *Alertas*, no sistema | Cópia que falhou ou atrasou, contas e limites |
+| *Segurança*, no sistema | Acessos abertos e atividade recente |
+| `C:\FinanceiroDados\logs\aplicacao-real.log` | Erros do sistema, com o código mostrado na tela de erro. Sem senhas nem valores |
+| `C:\FinanceiroDados\logs\copias.log` | Falhas da rotina de cópias |
+| `C:\FinanceiroDados\logs\postgres.log` | Banco de dados |
+
+Uma vez por mês, leve uma cópia nova para fora do computador. A cada três meses, confira as dependências, como explica [seguranca.md](seguranca.md).
+
+## Problemas comuns
+
+| Sintoma | O que fazer |
+|---|---|
+| "O sistema está fechado" no navegador | Abra o `iniciar.cmd` e espere aparecer o endereço |
+| A janela abre e fecha com erro de banco | Rode `banco.py estado` e veja o fim de `postgres.log` |
+| "Configuração ausente" | Abra `instalar.cmd` |
+| "O sistema está aberto", ao atualizar | Feche a outra janela do sistema |
+| Tela de erro com um código | Procure o código em `aplicacao-real.log` |
+| Dados errados ou sumidos | Não lance mais nada. Veja [recuperacao.md](recuperacao.md) |
+
+## Colocar em uma hospedagem
+
+Não está configurado: hoje o sistema só responde neste computador, por escolha de segurança. Para usá-lo fora de casa ou no celular são necessários servidor, domínio e certificado HTTPS. O `iniciar.cmd` não serve para isso, e a porta 8400 não deve ser aberta no roteador.

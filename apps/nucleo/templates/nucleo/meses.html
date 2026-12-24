@@ -1,0 +1,5 @@
+<nav class="meses" aria-label="Mês">
+  <a class="secundario" href="?mes={{ anterior|date:'Y-m' }}">‹ <span>{{ anterior|date:"M" }}</span></a>
+  <h2>{% if q %}Busca em todos os meses{% else %}{{ mes|date:"F \d\e Y"|capfirst }}{% endif %}</h2>
+  <a class="secundario" href="?mes={{ seguinte|date:'Y-m' }}"><span>{{ seguinte|date:"M" }}</span> ›</a>
+</nav>

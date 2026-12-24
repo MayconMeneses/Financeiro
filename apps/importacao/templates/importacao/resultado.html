@@ -1,0 +1,15 @@
+{% extends "nucleo/base.html" %}{% load financas %}
+{% block titulo %}Resultado da importação{% endblock %}
+{% block conteudo %}
+<h1>Importação concluída</h1>
+<p class="entrada">{{ lote.nome }}, em {{ lote.importado_em|date:"d/m/Y H:i" }}. Para corrigir algo, abra o lançamento.</p>
+<section class="painel"><h2>{{ pagina.paginator.count }} linha{{ pagina.paginator.count|pluralize }} gravada{{ pagina.paginator.count|pluralize }}</h2>
+<ul class="lancamentos">{% for linha in pagina %}
+<li><div><a href="{% url linha.rota linha.registro %}">{{ linha.descricao }}</a><p class="ajuda">{{ linha.data|date:"d/m/Y" }}, {{ linha.get_destino_display|lower }}</p></div>
+<div class="valores"><strong>{{ linha.valor|reais }}</strong></div></li>{% endfor %}</ul></section>
+{% if pagina.paginator.num_pages > 1 %}<nav class="acoes" aria-label="Páginas">
+{% if pagina.has_previous %}<a class="secundario" href="?pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+<span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+{% if pagina.has_next %}<a class="secundario" href="?pagina={{ pagina.next_page_number }}">Próxima</a>{% endif %}</nav>{% endif %}
+<p class="acoes"><a class="botao" href="{% url 'nucleo:inicio' %}">Ir para o início</a><a class="secundario" href="{% url 'importacao:lista' %}">Importar outro arquivo</a></p>
+{% endblock %}

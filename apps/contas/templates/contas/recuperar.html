@@ -1,0 +1,12 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}Recuperar senha{% endblock %}
+{% block largura %}estreita{% endblock %}
+{% block conteudo %}
+<h1>Recuperar senha</h1>
+<p class="entrada">Cada código funciona uma única vez. Ao trocar a senha, todos os acessos abertos são encerrados.</p>
+<form method="post" class="pilha" novalidate>{% csrf_token %}
+  {% include "nucleo/formulario.html" %}
+  <button class="botao">Trocar senha</button>
+</form>
+<p><a href="{% url 'contas:entrar' %}">Voltar para a entrada</a></p>
+{% endblock %}

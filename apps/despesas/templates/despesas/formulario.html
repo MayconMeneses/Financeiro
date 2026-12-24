@@ -1,0 +1,10 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block largura %}estreita{% endblock %}
+{% block conteudo %}
+<h1>{{ titulo }}</h1>
+{% if not item %}<p>Comprou no crédito? <a href="{% url 'cartoes:compra_nova' %}">Registre a compra no cartão</a>. Outra pessoa pagou? <a href="{% url 'familia:paga_por' %}">Registre a sua parte</a>.</p>{% endif %}
+<form method="post" class="pilha" novalidate{% if not item %} data-sugestao="{% url 'despesas:sugestao' %}"{% endif %}>{% csrf_token %}{% include "nucleo/formulario.html" %}
+<datalist id="descricoes">{% for d in descricoes %}<option value="{{ d }}"></option>{% endfor %}</datalist>
+<div class="acoes"><button class="botao">Salvar</button><a class="secundario" href="{% if item %}{% url 'despesas:detalhe' item.pk %}{% else %}{% url 'despesas:lista' %}{% endif %}">Voltar</a></div></form>
+{% endblock %}

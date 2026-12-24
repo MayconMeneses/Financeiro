@@ -1,0 +1,9 @@
+{% if form.non_field_errors %}<div class="mensagem error" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+{% for campo in form.hidden_fields %}{{ campo }}{% endfor %}
+{% for campo in form.visible_fields %}{% if not form.opcionais or campo.name not in form.opcionais %}{% include "nucleo/campo.html" %}{% endif %}{% endfor %}
+{% if form.opcionais %}
+<details class="mais-campos"{% if form.extras_abertos %} open{% endif %}>
+  <summary>Mais detalhes (opcional)</summary>
+  <div class="pilha">{% for campo in form.visible_fields %}{% if campo.name in form.opcionais %}{% include "nucleo/campo.html" %}{% endif %}{% endfor %}</div>
+</details>
+{% endif %}

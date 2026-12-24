@@ -1,0 +1,20 @@
+{% extends "nucleo/base.html" %}
+{% load financas %}
+{% block titulo %}{{ i }}{% endblock %}
+{% block largura %}texto{% endblock %}
+{% block conteudo %}
+<h1>{{ i }}</h1>
+{% if i.encerrado_em %}<p>Encerrado em {{ i.encerrado_em|date:"d/m/Y" }}.</p>{% endif %}
+<section class="painel"><dl class="conta">
+<div class="total"><dt>Saldo informado</dt><dd>{{ i.saldo|reais }}</dd></div>
+<div><dt>Colocado menos resgatado</dt><dd>{{ i.aplicado|reais }}</dd></div>
+<div><dt>Tipo</dt><dd>{{ i.get_tipo_display }}</dd></div>
+{% if i.instituicao %}<div><dt>Instituição</dt><dd>{{ i.instituicao }}</dd></div>{% endif %}
+<div><dt>Quando dá para resgatar</dt><dd>{% if i.liquidez %}{{ i.get_liquidez_display }}{% else %}Não informado{% endif %}</dd></div>
+{% if i.cofre %}<div><dt>Faz parte de</dt><dd><a href="{% url 'reservas:detalhe' i.cofre_id %}">{{ i.cofre }}</a></dd></div>{% endif %}
+{% if i.primeiro %}<div><dt>Data da aplicação</dt><dd>{{ i.primeiro.data|date:"d/m/Y" }}</dd></div><div><dt>Última atualização</dt><dd>{{ i.ultimo.data|date:"d/m/Y" }}</dd></div>{% endif %}
+</dl>{% if i.observacoes %}<p>{{ i.observacoes|linebreaksbr }}</p>{% endif %}</section>
+{% if not i.encerrado_em %}<div class="acoes"><a class="botao" href="{% url 'investimentos:aplicar' i.pk %}">Aplicar mais</a>{% if i.saldo > 0 %}<a class="secundario" href="{% url 'investimentos:resgatar' i.pk %}">Resgatar</a>{% endif %}<a class="secundario" href="{% url 'investimentos:atualizar' i.pk %}">Atualizar saldo</a><a class="secundario" href="{% url 'investimentos:rendimento' i.pk %}">Informar rendimento</a><a class="secundario" href="{% url 'investimentos:editar' i.pk %}">Editar</a>{% if not i.saldo %}<a class="secundario" href="{% url 'investimentos:encerrar' i.pk %}">Encerrar</a>{% endif %}</div>{% endif %}
+<section class="painel"><h2>Histórico</h2><ul class="linhas">{% for e in i.eventos.all %}<li><span>{{ e.data|date:"d/m/Y" }} · {{ e.get_tipo_display }}{% if e.motivo %}: {{ e.motivo }}{% endif %}</span><strong>{{ e.valor|reais }}</strong>{% if e.estornado %}<span class="situacao cancelada">Estornado</span>{% elif e == i.ultimo and not i.encerrado_em %}<a href="{% url 'investimentos:estornar' e.pk %}">Estornar</a>{% endif %}</li>{% endfor %}</ul></section>
+<p><a href="{% url 'investimentos:lista' %}">Voltar para Investimentos</a></p>
+{% endblock %}
