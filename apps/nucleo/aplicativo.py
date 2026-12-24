@@ -1,11 +1,11 @@
 """O sistema como aplicativo: manifesto, página de sistema fechado e o que fica guardado."""
 
+from functools import wraps
 from hashlib import sha256
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
 from django.http import HttpResponse, JsonResponse
-from django.shortcuts import render
 from django.template.loader import render_to_string
 from django.templatetags.static import static
 from django.urls import reverse
@@ -17,8 +17,23 @@ VISUAIS = (
 )  # fmt: skip
 
 
-@login_not_required
-@require_safe
+def igual_para_todos(view):
+    """O navegador busca estes arquivos sozinho, às vezes ainda com o acesso anterior.
+
+    A resposta não pode mandar apagar o cookie: apagaria o de quem acabou de entrar.
+    """
+
+    @login_not_required
+    @require_safe
+    @wraps(view)
+    def interna(request):
+        request.COOKIES.pop(settings.SESSION_COOKIE_NAME, None)
+        return view(request)
+
+    return interna
+
+
+@igual_para_todos
 def manifesto(request):
     icones = [
         {"src": static(f"icone-{lado}.png"), "sizes": f"{lado}x{lado}", "type": "image/png"}
@@ -45,16 +60,16 @@ def _aviso() -> str:
     return render_to_string("nucleo/sem_conexao.html", {"na_internet": settings.HTTPS})
 
 
-@login_not_required
-@require_safe
+@igual_para_todos
 def sem_conexao(request):
     return HttpResponse(_aviso())
 
 
-@login_not_required
-@require_safe
+@igual_para_todos
 def servico(request):
     arquivos = [static(nome) for nome in VISUAIS]
     versao = sha256("".join([_aviso(), *arquivos]).encode()).hexdigest()[:12]
     contexto = {"versao": versao, "aviso": reverse("nucleo:sem_conexao"), "arquivos": arquivos}
-    return render(request, "nucleo/servico.js", contexto, content_type="text/javascript")
+    return HttpResponse(
+        render_to_string("nucleo/servico.js", contexto), content_type="text/javascript"
+    )

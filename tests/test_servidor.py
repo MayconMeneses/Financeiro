@@ -9,6 +9,8 @@ from pathlib import Path
 from threading import Thread
 
 import pytest
+from django.conf import settings
+from django.urls import reverse
 from waitress.server import create_server
 
 from scripts import servir
@@ -110,3 +112,11 @@ def test_visitante_e_identificado_atras_do_servidor_web():
         "REMOTE_ADDR": "203.0.113.9", "wsgi.url_scheme": "https",
         "SCRIPT_NAME": "/financas", "PATH_INFO": "/despesas/",
     }  # fmt: skip
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("nome", ["servico", "manifesto", "sem_conexao"])
+def test_arquivos_do_aplicativo_nao_encerram_o_acesso(client, nome):
+    """O navegador os busca sozinho, às vezes ainda com o cookie do acesso anterior."""
+    client.cookies[settings.SESSION_COOKIE_NAME] = "acesso-antigo"
+    assert not client.get(reverse(f"nucleo:{nome}")).cookies

@@ -19,7 +19,7 @@
 .numeros-do-grafico table, .tabela table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .numeros-do-grafico th, .numeros-do-grafico td, .tabela th, .tabela td { padding: .5rem .6rem; text-align: left; border-bottom: 1px solid var(--linha); vertical-align: top; }
 .numeros-do-grafico th[scope=row] { font-weight: 400; } .numeros-do-grafico td, .numeros-do-grafico th:not(:first-child), .tabela .numerica { text-align: right; }
-main.larga { max-width: 80rem; } .tabela.extensa { font-size: .92rem; } .tabela.extensa th, .tabela.extensa td { padding: .5rem .35rem; }
+main.larga { max-width: 80rem; } .tabela.extensa { font-size: .92rem; } .tabela.extensa th, .tabela.extensa td { padding: .5rem .3rem; }
 .tabela { overflow-x: auto; margin-bottom: var(--e2); } .tabela .numerica { white-space: nowrap; } .tabela thead th { border-bottom: 2px solid var(--marca); }
 .tabela .acima { display: block; white-space: normal; }
 .tabela tfoot { font-weight: 700; } .tabela .negativo { color: var(--erro); font-weight: 600; }

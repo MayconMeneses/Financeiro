@@ -141,7 +141,7 @@ def test_troca_guarda_o_banco_atual_e_mantem_permissoes(administrador, pasta, an
     esperado, segredos = saldo(ana_completa), pastas.ler_segredos("teste")
     Despesa.objects.filter(descricao="Energia").update(descricao="Mudou depois")
     pastas.gravar_segredos("teste", FIN_CHAVE_SECRETA="outra", FIN_CHAVE_COPIAS=OUTRA)
-    novo = datetime.now() + timedelta(seconds=2)
+    novo = datetime.now() - timedelta(minutes=1)
     copia.caminho.rename(pasta / pastas.novo_nome("teste", novo))
     connections.close_all()
     antigo = restaurar.substituir("teste", pasta / pastas.novo_nome("teste", novo), CHAVE)

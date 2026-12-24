@@ -34,7 +34,7 @@ def test_migracoes_em_dia():
 
 
 def _configuracao(codigo: str, **ambiente):
-    base = {k: v for k, v in os.environ.items() if not k.startswith("FIN_")}
+    base = {k: v for k, v in os.environ.items() if k == "FIN_DADOS" or not k.startswith("FIN_")}
     return subprocess.run(  # noqa: S603
         [sys.executable, "-c", codigo],
         cwd=RAIZ, env=base | ambiente | {"PYTHONUTF8": "1"},
