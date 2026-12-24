@@ -124,6 +124,7 @@ def recuperar(request):
         except servicos.CredenciaisInvalidas:
             form.add_error(None, "E-mail ou código incorretos, ou código já usado.")
         else:
+            logout(request)  # o acesso deste navegador, se havia, acabou de ser encerrado
             messages.success(request, "Senha alterada. Entre com a nova senha.")
             return redirect("contas:entrar")
     return render(request, "contas/recuperar.html", {"form": form}, status=status)

@@ -1,12 +1,14 @@
 from django.urls import path
 
-from apps.contas import views, views_convites
+from apps.contas import views, views_convites, views_link
 
 app_name = "contas"
 urlpatterns = [
     path("cadastrar/", views.cadastrar, name="cadastrar"),
     path("entrar/", views.entrar, name="entrar"),
     path("recuperar/", views.recuperar, name="recuperar"),
+    path("recuperar/email/", views_link.pedir, name="pedir_link"),
+    path("recuperar/<int:pk>/<slug:token>/", views_link.nova_senha, name="nova_senha"),
     path("sair/", views.sair, name="sair"),
     path("convites/", views_convites.convidar, name="convites"),
     path("convites/<int:pk>/cancelar/", views_convites.cancelar, name="cancelar_convite"),

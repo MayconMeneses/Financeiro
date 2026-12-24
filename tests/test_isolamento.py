@@ -11,6 +11,7 @@ from tests.conftest import entrar
 pytestmark = pytest.mark.django_db
 PUBLICAS = {
     "contas:cadastrar", "contas:entrar", "contas:recuperar",
+    "contas:pedir_link", "contas:nova_senha",
     "nucleo:privacidade", "nucleo:termos", "nucleo:saude", "nucleo:robots",
     "nucleo:ajuda", "nucleo:manifesto", "nucleo:servico", "nucleo:sem_conexao",
 }  # fmt: skip

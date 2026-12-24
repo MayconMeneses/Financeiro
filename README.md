@@ -36,7 +36,7 @@ No celular:
 ## Segurança
 
 - Cada pessoa tem a própria conta, criada por convite, e só entra com e-mail e senha. Nenhuma tela financeira abre sem isso.
-- Senhas com Argon2id, limite de tentativas, sessões que expiram e códigos de recuperação de uso único.
+- Senhas com Argon2id, limite de tentativas, sessões que expiram e códigos de recuperação de uso único. O link de nova senha por e-mail é opcional.
 - Isolamento em duas camadas: toda consulta é filtrada pelo dono, e o PostgreSQL recusa registros de outra conta mesmo se um filtro faltar. Testes tentam acessar dados de outra pessoa em todas as rotas.
 - Comprovantes e cópias de segurança cifrados com AES-256-GCM. As cópias são restauradas em teste toda semana.
 - No Windows, responde só no próprio computador. Em servidor, exige HTTPS e um código para criar a primeira conta. Nunca pede senha de banco, CVV ou número completo de cartão.

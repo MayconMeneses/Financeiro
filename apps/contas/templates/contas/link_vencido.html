@@ -1,0 +1,9 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}Link vencido{% endblock %}
+{% block largura %}estreita{% endblock %}
+{% block conteudo %}
+<h1>Este link não vale mais</h1>
+<p class="entrada">Ele venceu, já foi usado ou está incompleto. Sua senha não mudou agora.</p>
+<p><a class="botao" href="{% url 'contas:pedir_link' %}">Pedir outro link</a></p>
+<p><a href="{% url 'contas:entrar' %}">Voltar para a entrada</a></p>
+{% endblock %}

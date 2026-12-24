@@ -26,6 +26,8 @@ O sistema não tem API pública. São páginas e formulários para o navegador, 
 | `/conta/cadastrar/` | GET, POST | Livre | `contas:cadastrar` |
 | `/conta/entrar/` | GET, POST | Livre | `contas:entrar` |
 | `/conta/recuperar/` | GET, POST | Livre | `contas:recuperar` |
+| `/conta/recuperar/email/` | GET, POST | Livre | `contas:pedir_link` |
+| `/conta/recuperar/<int:pk>/<slug:token>/` | GET, POST | Livre | `contas:nova_senha` |
 | `/conta/sair/` | POST | Com login | `contas:sair` |
 | `/conta/convites/` | GET, POST | Com login | `contas:convites` |
 | `/conta/convites/<int:pk>/cancelar/` | POST | Com login | `contas:cancelar_convite` |

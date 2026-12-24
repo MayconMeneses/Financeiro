@@ -10,4 +10,8 @@ AVISOS = {
 
 
 def ambiente(request) -> dict[str, str | bool]:
-    return {"aviso_ambiente": AVISOS.get(AMBIENTE, ""), "na_internet": settings.HTTPS}
+    return {
+        "aviso_ambiente": AVISOS.get(AMBIENTE, ""),
+        "na_internet": settings.HTTPS,
+        "email_ligado": settings.EMAIL_LIGADO,
+    }

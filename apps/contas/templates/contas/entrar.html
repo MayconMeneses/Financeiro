@@ -9,6 +9,6 @@
   {% include "nucleo/formulario.html" %}
   <button class="botao">Entrar</button>
 </form>
-<p><a href="{% url 'contas:recuperar' %}">Esqueci a senha</a></p>
+<p><a href="{% if email_ligado %}{% url 'contas:pedir_link' %}{% else %}{% url 'contas:recuperar' %}{% endif %}">Esqueci a senha</a></p>
 <p><a href="{% url 'contas:cadastrar' %}">Recebi um convite</a></p>
 {% endblock %}

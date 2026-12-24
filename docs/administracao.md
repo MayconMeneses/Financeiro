@@ -48,7 +48,7 @@ Quem administra não vê os lançamentos das outras contas nas telas. Mas tem ac
 
 Cada conta guarda até 200 MB de comprovantes.
 
-Se a senha e os códigos de recuperação se perderem, rode no PowerShell, na pasta do sistema:
+Com o e-mail configurado, *Esqueci a senha* envia um link que vale 30 minutos. Sem ele, e se a senha e os códigos de recuperação se perderem, rode no PowerShell, na pasta do sistema:
 
 ```
 $env:FIN_AMBIENTE = "real"; .venv\Scripts\python manage.py redefinir_senha SEU_EMAIL
@@ -66,6 +66,7 @@ Os arquivos ficam em `C:\FinanceiroDados\segredos`: `real.env` para o sistema e 
 | `FIN_HTTPS` | `1` liga as proteções de conexão segura. Só com hospedagem | 0 |
 | `FIN_ENDERECOS` | Endereços aceitos, separados por vírgula | `localhost,127.0.0.1` |
 | `FIN_CODIGO_INSTALACAO` | Código pedido para criar a primeira conta. Obrigatório com `FIN_HTTPS=1` | nenhum |
+| `FIN_EMAIL_SERVIDOR`, `FIN_EMAIL_PORTA`, `FIN_EMAIL_USUARIO`, `FIN_EMAIL_SENHA`, `FIN_EMAIL_REMETENTE` | Serviço SMTP que envia o link de nova senha. Sem eles, só os códigos de recuperação funcionam | desligado, porta 465 |
 
 **Não altere** `FIN_CHAVE_SECRETA`, `FIN_CHAVE_COMPROVANTES` e `FIN_CHAVE_COPIAS`: comprovantes e cópias deixariam de abrir.
 

@@ -10,6 +10,8 @@ TEXTOS = {
     "convite.cancelado": "Convite cancelado",
     "conta.senha_alterada": "Senha alterada",
     "conta.senha_recuperada": "Senha recuperada com código",
+    "conta.link_pedido": "Link de nova senha pedido",
+    "conta.senha_recuperada_email": "Senha recuperada por e-mail",
     "conta.recuperacao_falhou": "Tentativa de recuperação recusada",
     "conta.recuperacao_renovada": "Novos códigos de recuperação",
     "conta.confirmacao_falhou": "Senha atual incorreta em uma alteração",

@@ -91,7 +91,7 @@
 
 <h2 id="seguranca">Senha e cópias de segurança</h2>
 <ul>
-  <li><strong>Esqueci a senha:</strong> na entrada, use “Esqueci a senha” com um dos códigos de recuperação. Cada código vale uma vez.</li>
+  <li><strong>Esqueci a senha:</strong> na entrada, abra “Esqueci a senha” {% if email_ligado %}e peça o link por e-mail, ou use{% else %}e use{% endif %} um dos códigos de recuperação. Cada código vale uma vez.</li>
   <li><strong>Acesso estranho:</strong> em <a href="{% url 'contas:seguranca' %}">Segurança</a>, encerre o acesso e troque a senha.</li>
   <li><strong>Cópias:</strong> são feitas sozinhas com o sistema aberto. Para voltar a uma delas, feche o sistema e abra <code>restaurar.cmd</code>.</li>
   <li><strong>Se o computador quebrar:</strong> você vai precisar do programa, de uma cópia e da chave, todos guardados fora dele.</li>

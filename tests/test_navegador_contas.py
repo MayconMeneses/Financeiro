@@ -51,3 +51,35 @@ def test_duas_pessoas_no_mesmo_sistema(banco_real, pagina, endereco):
     pagina.goto("/conta/dados/")
     expect(pagina.locator("main")).to_contain_text("a sua não pode ser excluída")
     conferir(pagina, "dados-com-outras-contas")
+
+
+def test_nova_senha_pelo_link_do_email(banco_real, pagina, endereco, settings, recusas_esperadas):
+    from django.contrib.auth.tokens import default_token_generator
+
+    from apps.contas.models import Usuario
+
+    settings.EMAIL_LIGADO = True
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    settings.DEFAULT_FROM_EMAIL = "nao-responda@exemplo.test"
+    recusas_esperadas.append("404")
+    comecar(pagina)
+    pagina.context.clear_cookies()
+    pagina.goto("/conta/entrar/")
+    pagina.get_by_role("link", name="Esqueci a senha").click()
+    conferir(pagina, "pedir-link")
+    pagina.get_by_label("E-mail").fill("ana@exemplo.test")
+    pagina.get_by_role("button", name="Enviar link").click()
+    expect(pagina.get_by_role("heading", name="Confira seu e-mail")).to_be_visible()
+    conferir(pagina, "link-enviado")
+
+    ana = Usuario.objects.get()
+    link = f"/conta/recuperar/{ana.pk}/{default_token_generator.make_token(ana)}/"
+    pagina.goto(link)
+    conferir(pagina, "nova-senha")
+    pagina.get_by_label("Nova senha", exact=True).fill("outra frase bem comprida 91")
+    pagina.get_by_label("Repita a nova senha").fill("outra frase bem comprida 91")
+    pagina.get_by_role("button", name="Trocar senha").click()
+    expect(pagina.get_by_text("Senha alterada")).to_be_visible()
+    pagina.goto(link)
+    expect(pagina.get_by_role("heading", name="Este link não vale mais")).to_be_visible()
+    conferir(pagina, "link-vencido")

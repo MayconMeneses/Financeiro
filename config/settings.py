@@ -121,6 +121,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
     {"NAME": "apps.contas.senhas.ValidadorTamanhoMaximo"},
 ]
+PASSWORD_RESET_TIMEOUT = 30 * 60
 SESSION_ENGINE = "apps.contas.sessoes"
 SESSION_COOKIE_AGE = int(timedelta(hours=12).total_seconds())
 SESSAO_INATIVIDADE = timedelta(minutes=30)
@@ -139,6 +140,17 @@ CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SECURE = HTTPS
 CSRF_FAILURE_VIEW = "apps.nucleo.views.falha_csrf"
 MESSAGE_STORAGE = "django.contrib.messages.storage.session.SessionStorage"
+
+# --- E-mail, só para o link de nova senha. Sem servidor, o recurso fica desligado ---
+EMAIL_HOST = ler("FIN_EMAIL_SERVIDOR", "")
+EMAIL_PORT = int(ler("FIN_EMAIL_PORTA", "") or 465)
+EMAIL_HOST_USER = ler("FIN_EMAIL_USUARIO", "")
+EMAIL_HOST_PASSWORD = ler("FIN_EMAIL_SENHA", "")
+DEFAULT_FROM_EMAIL = ler("FIN_EMAIL_REMETENTE", "")
+EMAIL_USE_SSL = EMAIL_PORT == 465
+EMAIL_USE_TLS = not EMAIL_USE_SSL
+EMAIL_TIMEOUT = 15
+EMAIL_LIGADO = bool(EMAIL_HOST and EMAIL_HOST_PASSWORD and DEFAULT_FROM_EMAIL)
 
 # --- Transporte e cabeçalhos ---
 SECURE_SSL_REDIRECT = HTTPS

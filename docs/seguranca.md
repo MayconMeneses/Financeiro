@@ -22,6 +22,7 @@ O sistema nunca pede nem guarda senha de banco ou de cartão, CVV, PIN, token ou
 
 ## O que não protege
 
+- **Quem entra no seu e-mail.** Com o link de nova senha ligado, essa pessoa consegue trocar a senha da conta. Proteja o e-mail com verificação em duas etapas.
 - **Quem administra o servidor.** Essa pessoa alcança as chaves, o banco e as cópias de todas as contas. As telas não mostram os dados dos outros, mas o servidor permite.
 - **Quem usa a sua conta do Windows.** Essa pessoa alcança as chaves e o banco. Use senha no Windows e bloqueie a tela.
 - **O disco fora do computador.** Comprovantes e cópias são cifrados, mas o resto do banco não. Se o computador for levado, só a criptografia de disco do Windows protege. Confira em *Configurações → Privacidade e segurança → Criptografia do dispositivo*.

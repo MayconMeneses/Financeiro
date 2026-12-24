@@ -1,0 +1,11 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}Criar nova senha{% endblock %}
+{% block largura %}estreita{% endblock %}
+{% block conteudo %}
+<h1>Criar nova senha</h1>
+<p class="entrada">Ao trocar a senha, todos os acessos abertos são encerrados.</p>
+<form method="post" class="pilha" novalidate>{% csrf_token %}
+  {% include "nucleo/formulario.html" %}
+  <button class="botao">Trocar senha</button>
+</form>
+{% endblock %}

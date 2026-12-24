@@ -35,5 +35,5 @@
 <p>Relatórios e a exportação dos seus dados saem sem proteção de senha. Guarde-os em lugar seguro. As cópias de segurança saem cifradas e só abrem com a chave de recuperação.</p>
 <p>O sistema não consegue apagar arquivos que você já baixou ou levou para outro lugar.</p>
 <h2>Compartilhamento e cookies</h2>
-<p>O sistema não envia dados a terceiros nem usa rastreamento. São usados dois cookies essenciais: um mantém o acesso e o outro protege os formulários.</p>
+<p>{% if email_ligado %}Se você pedir uma nova senha, seu e-mail e o nome da conta passam por um serviço de envio de mensagens, que pode ficar fora do Brasil. Nenhum lançamento é enviado. Fora isso, o{% else %}O{% endif %} sistema não envia dados a terceiros nem usa rastreamento. São usados dois cookies essenciais: um mantém o acesso e o outro protege os formulários.</p>
 {% endblock %}

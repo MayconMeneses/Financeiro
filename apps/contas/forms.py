@@ -105,6 +105,19 @@ class RecuperarForm(NovaSenhaMixin):
     senha_repetida = _senha("Repita a nova senha", nova=True)
 
 
+class PedirLinkForm(forms.Form):
+    email = _email()
+
+
+class NovaSenhaForm(NovaSenhaMixin):
+    senha = _senha("Nova senha", nova=True, ajuda=DICA_SENHA)
+    senha_repetida = _senha("Repita a nova senha", nova=True)
+
+    def __init__(self, *args, usuario: Usuario, **kwargs):
+        self.usuario = usuario
+        super().__init__(*args, **kwargs)
+
+
 class SenhaAtualForm(forms.Form):
     """Exige a senha atual em operações sensíveis."""
 
