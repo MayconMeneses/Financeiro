@@ -36,6 +36,14 @@ def test_duas_pessoas_no_mesmo_sistema(banco_real, pagina, endereco):
     expect(aba.locator("main")).to_contain_text("77,00")
     expect(aba.locator("main")).not_to_contain_text("1.234,00")
     assert aba.locator("nav a[href='/copias/'], nav a[href='/conta/convites/']").count() == 0
+
+    pagina.goto("/conta/convites/")
+    conferir(pagina, "contas")
+    pagina.get_by_role("button", name="Bloquear a conta de Caio").click()
+    expect(pagina.locator("main")).to_contain_text("Bloqueada")
+    conferir(pagina, "conta-bloqueada")
+    aba.goto("/")
+    expect(aba.get_by_label("Senha", exact=True)).to_be_visible()
     outro.close()
 
     pagina.goto("/")

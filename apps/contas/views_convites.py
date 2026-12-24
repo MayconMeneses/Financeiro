@@ -1,4 +1,4 @@
-"""Quem administra vê quais contas existem e convida pessoas. Nunca vê os lançamentos delas."""
+"""Quem administra vê quais contas existem, convida e bloqueia. Nunca vê os lançamentos delas."""
 
 from django.contrib import messages
 from django.http import Http404
@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
 
-from apps.contas import convites
+from apps.contas import convites, servicos
 from apps.contas.forms import ConviteForm
 from apps.contas.models import Usuario
 from apps.nucleo.acoes import ip_de
@@ -42,4 +42,15 @@ def cancelar(request, pk: int):
     convite = get_object_or_404(convites.pendentes(), pk=pk)
     convites.cancelar(request.user, convite, ip_de(request))
     messages.success(request, "Convite cancelado.")
+    return redirect("contas:convites")
+
+
+@require_POST
+def bloqueio(request, pk: int, acao: str):
+    _exigir_administrador(request)
+    alvo = get_object_or_404(Usuario, pk=pk, administrador=False)
+    bloquear = acao == "bloquear"
+    servicos.mudar_bloqueio(request.user, alvo, bloquear, ip_de(request))
+    feito = "bloqueada. Nada foi apagado" if bloquear else "reativada"
+    messages.success(request, f"Conta de {alvo.nome} {feito}.")
     return redirect("contas:convites")

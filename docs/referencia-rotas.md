@@ -29,6 +29,8 @@ O sistema não tem API pública. São páginas e formulários para o navegador, 
 | `/conta/sair/` | POST | Com login | `contas:sair` |
 | `/conta/convites/` | GET, POST | Com login | `contas:convites` |
 | `/conta/convites/<int:pk>/cancelar/` | POST | Com login | `contas:cancelar_convite` |
+| `/conta/contas/<int:pk>/bloquear/` | POST | Com login | `contas:bloquear` |
+| `/conta/contas/<int:pk>/reativar/` | POST | Com login | `contas:reativar` |
 | `/conta/seguranca/` | GET | Com login | `contas:seguranca` |
 | `/conta/seguranca/senha/` | POST | Com login | `contas:trocar_senha` |
 | `/conta/seguranca/codigos/` | POST | Com login | `contas:gerar_codigos` |

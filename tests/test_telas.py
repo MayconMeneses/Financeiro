@@ -34,6 +34,10 @@ from tests.apoio import (
 from tests.conftest import entrar
 from tests.test_isolamento import rotas
 
+SO_POST = {
+    "contas:encerrar_acesso", "contas:cancelar_convite", "contas:bloquear", "contas:reativar",
+    "importacao:categoria",
+}  # fmt: skip
 pytestmark = pytest.mark.django_db
 
 
@@ -150,6 +154,7 @@ def test_todas_as_rotas_negam_registros_de_outra_pessoa(cliente_ana, ana, bruno)
         "comprovantes": Comprovante.objects.get().pk, "categorias": categoria(bruno).pk,
         "recorrencias": bruno.recorrencia_set.get().pk,
         "contas": bruno.sessao_set.get().pk,
+        "contas:bloquear": ana.pk, "contas:reativar": ana.pk,
         "cartoes:cartao": compra.cartao_id, "cartoes:cartao_editar": compra.cartao_id,
         "cartoes:fatura": fatura.pk, "cartoes:fatura_pagar": fatura.pk,
         "cartoes:fatura_ajustar": fatura.pk, "cartoes:pagamento_estornar": pago.pk,
@@ -166,11 +171,7 @@ def test_todas_as_rotas_negam_registros_de_outra_pessoa(cliente_ana, ana, bruno)
             continue
         pk = ids.get(nome) or ids[nome.split(":")[0]]
         url = url.replace("/1/", f"/{pk}/")
-        metodos = (
-            ("post",)
-            if nome in ("contas:encerrar_acesso", "contas:cancelar_convite", "importacao:categoria")
-            else ("get", "post")
-        )
+        metodos = ("post",) if nome in SO_POST else ("get", "post")
         for metodo in metodos:
             status = getattr(cliente_ana, metodo)(url, {"chave": uuid4()}).status_code
             # Rotas só de leitura recusam POST antes de procurar o registro.

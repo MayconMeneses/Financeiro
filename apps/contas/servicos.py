@@ -166,3 +166,14 @@ def encerrar_outras(usuario: Usuario, chave_atual: str | None) -> int:
 def encerrar_acesso(usuario: Usuario, sessao: Sessao, ip: str) -> None:
     registrar("acesso.encerrado", usuario=usuario, objeto=sessao, ip=ip)
     sessao.delete()
+
+
+@transaction.atomic
+def mudar_bloqueio(administrador: Usuario, alvo: Usuario, bloquear: bool, ip: str) -> None:
+    """Bloquear corta o acesso na hora e não apaga nada. O acesso volta com a mesma senha."""
+    alvo.is_active = not bloquear
+    alvo.save(update_fields=["is_active"])
+    Sessao.objects.filter(usuario=alvo).delete()
+    operacao = "acesso.conta_bloqueada" if bloquear else "acesso.conta_reativada"
+    registrar(operacao, usuario=administrador, objeto=alvo, ip=ip)
+    registrar(operacao, usuario=alvo, objeto=alvo)

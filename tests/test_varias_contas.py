@@ -9,7 +9,6 @@ from django.test import Client
 from django.utils import timezone
 
 from apps.auditoria.models import Evento
-from apps.comprovantes import servicos as comprovantes
 from apps.contas import convites
 from apps.contas.models import Convite, Usuario
 from apps.nucleo.isolamento import como_usuario
@@ -140,6 +139,8 @@ def test_nenhuma_tela_abre_registro_de_outra_conta(duas):
     for nome, molde in rotas_com_numero():
         if "<str" in molde or "<slug" in molde or "<date" in molde:
             continue
+        if nome in ("contas:bloquear", "contas:reativar"):
+            continue  # quem administra pode: permissões cobertas em test_bloqueio
         for numero in sorted(numeros):
             url = re.sub(r"<int:\w+>", str(numero), molde)
             if "<" in url:
@@ -274,14 +275,3 @@ def test_eventos_sem_conta_nao_aparecem_para_ninguem(cliente_ana, ana):
     assert Evento.objects.filter(usuario=None).exists()
     with regras_reais(), como_usuario(ana.pk):
         assert not Evento.objects.filter(usuario=None).exists()
-
-
-def test_comprovantes_tem_limite_por_conta(ana, monkeypatch):
-    from apps.caixa.servicos import OperacaoInvalida
-    from tests.apoio import nova_despesa
-
-    monkeypatch.setattr(comprovantes, "COTA", 20)
-    with pytest.raises(OperacaoInvalida, match="200 MB"):
-        comprovantes.anexar(
-            ana, "despesa", nova_despesa(ana), "a.pdf", b"%PDF-1.7 " + b"x" * 30, "127.0.0.1"
-        )

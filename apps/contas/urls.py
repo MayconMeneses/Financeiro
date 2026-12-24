@@ -10,6 +10,12 @@ urlpatterns = [
     path("sair/", views.sair, name="sair"),
     path("convites/", views_convites.convidar, name="convites"),
     path("convites/<int:pk>/cancelar/", views_convites.cancelar, name="cancelar_convite"),
+    path(
+        "contas/<int:pk>/bloquear/", views_convites.bloqueio, {"acao": "bloquear"}, name="bloquear"
+    ),
+    path(
+        "contas/<int:pk>/reativar/", views_convites.bloqueio, {"acao": "reativar"}, name="reativar"
+    ),
     path("seguranca/", views.seguranca, name="seguranca"),
     path("seguranca/senha/", views.trocar_senha, name="trocar_senha"),
     path("seguranca/codigos/", views.gerar_codigos, name="gerar_codigos"),

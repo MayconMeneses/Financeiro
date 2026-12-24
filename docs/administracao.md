@@ -38,6 +38,8 @@ A primeira conta criada administra o sistema: convida pessoas e cuida das cópia
 
 **Convidar alguém:** *Mais → Contas e convites*. Envie o endereço e o código mostrados. O código aparece uma vez, vale por 7 dias e cria uma única conta.
 
+**Bloquear alguém:** na mesma tela. A pessoa sai na hora e não entra mais, mas nada é apagado. *Reativar* devolve o acesso com a mesma senha.
+
 Quem administra não vê os lançamentos das outras contas nas telas. Mas tem acesso ao servidor e às cópias, que guardam os dados de todos. Por isso:
 
 - Com mais de uma conta, a chave de recuperação só aparece no terminal: `scripts/copia.py chave real`.

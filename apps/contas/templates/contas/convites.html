@@ -26,8 +26,10 @@
 </section>
 <section class="painel">
   <h2>Contas</h2>
+  <p class="ajuda">Bloquear encerra os acessos da pessoa e impede novas entradas. Os dados ficam guardados e voltam quando você reativar.</p>
   <ul class="linhas">
-  {% for c in contas %}<li><div>{{ c.nome }}{% if c.administrador %} <span class="etiqueta">Administra</span>{% endif %}<p class="ajuda quebra">{{ c.email }}</p></div><span>Desde {{ c.criado_em|date:"d/m/Y" }}</span></li>{% endfor %}
+  {% for c in contas %}<li><div>{{ c.nome }}{% if c.administrador %} <span class="etiqueta">Administra</span>{% elif not c.is_active %} <span class="etiqueta">Bloqueada</span>{% endif %}<p class="ajuda quebra">{{ c.email }}, desde {{ c.criado_em|date:"d/m/Y" }}</p></div>
+    {% if not c.administrador %}<form method="post" action="{% if c.is_active %}{% url 'contas:bloquear' c.pk %}{% else %}{% url 'contas:reativar' c.pk %}{% endif %}">{% csrf_token %}<button class="secundario" aria-label="{% if c.is_active %}Bloquear{% else %}Reativar{% endif %} a conta de {{ c.nome }}">{% if c.is_active %}Bloquear{% else %}Reativar{% endif %}</button></form>{% endif %}</li>{% endfor %}
   </ul>
 </section>
 {% endblock %}

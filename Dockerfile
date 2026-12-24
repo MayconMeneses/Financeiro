@@ -1,4 +1,4 @@
-# Sistema e banco no mesmo contêiner: uma instalação atende uma conta.
+# Sistema e banco no mesmo contêiner.
 FROM python:3.14-slim-trixie
 
 RUN apt-get update \
