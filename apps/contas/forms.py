@@ -5,6 +5,7 @@ from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
 from django.utils.crypto import constant_time_compare
 
+from apps.contas import convites
 from apps.contas.models import Usuario
 
 DICA_SENHA = "Pelo menos 12 caracteres. Uma frase longa é mais fácil de lembrar."
@@ -53,9 +54,16 @@ class CadastroForm(NovaSenhaMixin):
     senha = _senha("Senha", nova=True, ajuda=DICA_SENHA)
     senha_repetida = _senha("Repita a senha", nova=True)
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, primeiro: bool, **kwargs):
         super().__init__(*args, **kwargs)
-        if settings.CODIGO_INSTALACAO:
+        if not primeiro:
+            self.fields["convite"] = forms.CharField(
+                label="Código do convite",
+                max_length=40,
+                help_text="Quem administra o sistema envia este código.",
+                widget=forms.TextInput(attrs={"autocomplete": "off", "spellcheck": "false"}),
+            )
+        elif settings.CODIGO_INSTALACAO:
             self.fields["codigo_instalacao"] = _senha("Código de instalação", nova=False)
 
     def clean_codigo_instalacao(self):
@@ -63,6 +71,21 @@ class CadastroForm(NovaSenhaMixin):
         if not constant_time_compare(codigo, settings.CODIGO_INSTALACAO):
             raise forms.ValidationError("Código de instalação incorreto.")
         return codigo
+
+    def clean_convite(self):
+        codigo = self.cleaned_data["convite"]
+        if not convites.valido(codigo):
+            raise forms.ValidationError("Convite incorreto, vencido ou já usado.")
+        return codigo
+
+
+class ConviteForm(forms.Form):
+    para = forms.CharField(
+        label="Para quem é",
+        max_length=80,
+        help_text="Só para você reconhecer o convite na lista.",
+        widget=forms.TextInput(attrs={"autocomplete": "off"}),
+    )
 
 
 class EntrarForm(forms.Form):

@@ -9,9 +9,10 @@ from django.utils import timezone
 from django.utils.crypto import salted_hmac
 
 from apps.auditoria.servicos import registrar
-from apps.contas import limites
+from apps.contas import convites, limites
 from apps.contas.models import CodigoRecuperacao, Sessao, Usuario, normalizar_email
 from apps.contas.sessoes import ativas, hash_da_chave
+from apps.nucleo.isolamento import como_usuario
 
 QUANTIDADE_DE_CODIGOS = 8
 _TRAVA_DE_CADASTRO = 5_434_001
@@ -21,11 +22,16 @@ class CadastroFechado(Exception):
     pass
 
 
+class EmailEmUso(Exception):
+    pass
+
+
 class CredenciaisInvalidas(Exception):
     pass
 
 
 def cadastro_aberto() -> bool:
+    """Sem nenhuma conta, a primeira dispensa convite e passa a administrar o sistema."""
     return not Usuario.objects.exists()
 
 
@@ -48,14 +54,18 @@ def _novos_codigos(usuario: Usuario) -> list[str]:
 
 
 @transaction.atomic
-def cadastrar_primeiro_usuario(email: str, nome: str, senha: str, ip: str):
+def cadastrar(email: str, nome: str, senha: str, ip: str, convite: str = ""):
     with connection.cursor() as cursor:
         cursor.execute("SELECT pg_advisory_xact_lock(%s)", [_TRAVA_DE_CADASTRO])
-    if not cadastro_aberto():
+    primeiro = cadastro_aberto()
+    if not primeiro and not convites.usar(convite):
         raise CadastroFechado
-    usuario = Usuario.objects.criar(email, nome, senha)
-    codigos = _novos_codigos(usuario)
-    registrar("conta.criada", usuario=usuario, objeto=usuario, ip=ip)
+    if Usuario.objects.filter(email=normalizar_email(email)).exists():
+        raise EmailEmUso  # desfaz também o uso do convite
+    usuario = Usuario.objects.criar(email, nome, senha, administrador=primeiro)
+    with como_usuario(usuario.pk):
+        codigos = _novos_codigos(usuario)
+        registrar("conta.criada", usuario=usuario, objeto=usuario, ip=ip)
     return usuario, codigos
 
 
@@ -82,29 +92,34 @@ def verificar_acesso(request, email: str, senha: str, ip: str) -> Usuario:
 def recuperar_senha(email: str, codigo: str, nova_senha: str, ip: str) -> None:
     conta = normalizar_email(email)
     iniciou_espera = limites.reservar(conta, ip)
-    with transaction.atomic():
-        registro = (
-            CodigoRecuperacao.objects.select_for_update()
-            .select_related("usuario")
-            .filter(usuario__email=conta, codigo_hash=_hash_codigo(codigo), usado_em=None)
-            .first()
-        )
-        if registro is not None:
-            registro.usado_em = timezone.now()
-            registro.save(update_fields=["usado_em"])
-            _definir_senha(registro.usuario, nova_senha)
-            encerradas, _ = Sessao.objects.filter(usuario=registro.usuario).delete()
-            registrar(
-                "conta.senha_recuperada",
-                usuario=registro.usuario,
-                objeto=registro.usuario,
-                depois={"acessos_encerrados": encerradas},
-                ip=ip,
-            )
-    if registro is None:
+    usuario = Usuario.objects.filter(email=conta).first()
+    if usuario is None or not _trocar_com_codigo(usuario, codigo, nova_senha, ip):
         _registrar_falha("conta.recuperacao_falhou", conta, ip, iniciou_espera)
         raise CredenciaisInvalidas
     limites.liberar(conta, ip)
+
+
+def _trocar_com_codigo(usuario: Usuario, codigo: str, nova_senha: str, ip: str) -> bool:
+    with como_usuario(usuario.pk), transaction.atomic():
+        registro = (
+            CodigoRecuperacao.objects.select_for_update()
+            .filter(usuario=usuario, codigo_hash=_hash_codigo(codigo), usado_em=None)
+            .first()
+        )
+        if registro is None:
+            return False
+        registro.usado_em = timezone.now()
+        registro.save(update_fields=["usado_em"])
+        _definir_senha(usuario, nova_senha)
+        encerradas, _ = Sessao.objects.filter(usuario=usuario).delete()
+        registrar(
+            "conta.senha_recuperada",
+            usuario=usuario,
+            objeto=usuario,
+            depois={"acessos_encerrados": encerradas},
+            ip=ip,
+        )
+    return True
 
 
 def _definir_senha(usuario: Usuario, nova_senha: str) -> None:

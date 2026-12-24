@@ -168,7 +168,7 @@ def test_todas_as_rotas_negam_registros_de_outra_pessoa(cliente_ana, ana, bruno)
         url = url.replace("/1/", f"/{pk}/")
         metodos = (
             ("post",)
-            if nome in ("contas:encerrar_acesso", "importacao:categoria")
+            if nome in ("contas:encerrar_acesso", "contas:cancelar_convite", "importacao:categoria")
             else ("get", "post")
         )
         for metodo in metodos:

@@ -34,7 +34,17 @@ Cada um tem banco, senhas e contas próprios. Para preparar os dois últimos: `i
 
 ## Contas
 
-O sistema aceita uma conta. Quem criou essa conta é o responsável pelas cópias de segurança.
+A primeira conta criada administra o sistema: convida pessoas e cuida das cópias de segurança. As outras são contas comuns, e esse papel nunca passa sozinho para elas.
+
+**Convidar alguém:** *Mais → Contas e convites*. Envie o endereço e o código mostrados. O código aparece uma vez, vale por 7 dias e cria uma única conta.
+
+Quem administra não vê os lançamentos das outras contas nas telas. Mas tem acesso ao servidor e às cópias, que guardam os dados de todos. Por isso:
+
+- Com mais de uma conta, a chave de recuperação só aparece no terminal: `scripts/copia.py chave real`.
+- Restaurar uma cópia volta **todas** as contas àquele momento.
+- Enquanto houver outras contas, a de quem administra não pode ser excluída.
+
+Cada conta guarda até 200 MB de comprovantes.
 
 Se a senha e os códigos de recuperação se perderem, rode no PowerShell, na pasta do sistema:
 
@@ -53,7 +63,7 @@ Os arquivos ficam em `C:\FinanceiroDados\segredos`: `real.env` para o sistema e 
 | `FIN_COPIAS_DESTINO` | Segunda pasta das cópias. Use `copia.py destino real PASTA` | nenhuma |
 | `FIN_HTTPS` | `1` liga as proteções de conexão segura. Só com hospedagem | 0 |
 | `FIN_ENDERECOS` | Endereços aceitos, separados por vírgula | `localhost,127.0.0.1` |
-| `FIN_CODIGO_INSTALACAO` | Código pedido para criar conta. Obrigatório com `FIN_HTTPS=1` | nenhum |
+| `FIN_CODIGO_INSTALACAO` | Código pedido para criar a primeira conta. Obrigatório com `FIN_HTTPS=1` | nenhum |
 
 **Não altere** `FIN_CHAVE_SECRETA`, `FIN_CHAVE_COMPROVANTES` e `FIN_CHAVE_COPIAS`: comprovantes e cópias deixariam de abrir.
 
@@ -102,7 +112,7 @@ No Windows, o sistema só responde no próprio computador, e a porta 8400 não d
 | `FIN_HTTPS` | `1` |
 | `FIN_ENDERECOS` | O domínio, como `exemplo.com` |
 | `FIN_PREFIXO` | O caminho, se o domínio for dividido com outros sites, como `/financas`. Vazio para usar a raiz |
-| `FIN_CODIGO_INSTALACAO` | Um código longo e aleatório, pedido para criar a conta |
+| `FIN_CODIGO_INSTALACAO` | Um código longo e aleatório, pedido só para criar a primeira conta |
 
 - Guarde `/dados` em um volume. Ali ficam o banco, as chaves e as cópias.
 - Publique a porta 8400 só em `127.0.0.1`. O servidor web precisa enviar `X-Forwarded-For` e `X-Forwarded-Proto` e manter o caminho no endereço.

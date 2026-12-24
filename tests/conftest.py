@@ -11,6 +11,7 @@ from apps.caixa.servicos import configurar
 from apps.contas.models import Usuario
 from apps.nucleo.tempo import hoje
 from scripts.banco import BANCOS_DE_TESTE
+from tests.isolamento_apoio import criar_regra_de_teste
 
 pytest_plugins = ["tests.navegador", "tests.copias_apoio"]
 SENHA = "girassol amarelo 47 na janela"
@@ -33,6 +34,7 @@ def django_db_setup(django_db_blocker):
             with connections["dono"].cursor() as c:
                 c.execute(f"DROP TABLE {tabelas} CASCADE")
         call_command("migrar", verbosity=0)
+        criar_regra_de_teste()
         yield
         connections.close_all()
 
@@ -56,7 +58,10 @@ def banco_real(django_db_setup, django_db_blocker):
 
 def criar_usuario(nome: str, saldo: int = 50_000):
     """Usuário com saldo inicial de R$ 500,00 informado há 90 dias."""
-    usuario = Usuario.objects.criar(f"{nome.lower()}@exemplo.test", nome, SENHA)
+    primeiro = not Usuario.objects.exists()
+    usuario = Usuario.objects.criar(
+        f"{nome.lower()}@exemplo.test", nome, SENHA, administrador=primeiro
+    )
     dados = {
         "saldo_inicial": saldo,
         "data_inicial": hoje() - timedelta(days=90),

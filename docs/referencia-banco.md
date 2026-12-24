@@ -268,6 +268,19 @@ Saldo inicial, renda de referência e metas de cada pessoa.
 
 Restrições e índices: `configuracao_nao_negativa`, `configuracao_percentual`, `configuracao_unica`.
 
+## convite
+
+Permite criar uma conta. Consultado antes de existir acesso: por isso não tem dono.
+
+| Coluna | Tipo |
+|---|---|
+| `id` | bigint, único |
+| `codigo_hash` | varchar(64), único |
+| `para` | varchar(80) |
+| `criado_em` | timestamp with time zone |
+| `expira_em` | timestamp with time zone |
+| `usado_em` | timestamp with time zone, opcional |
+
 ## despesa
 
 Conta a pagar. Não altera o saldo.
@@ -671,4 +684,5 @@ Quem entra no sistema. A senha fica só como resumo Argon2id.
 | `email` | varchar(254), único |
 | `nome` | varchar(80) |
 | `is_active` | boolean |
+| `administrador` | boolean |
 | `criado_em` | timestamp with time zone |

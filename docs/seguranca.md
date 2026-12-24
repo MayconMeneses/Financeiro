@@ -11,6 +11,8 @@ O que protege seus dados, o que não protege e o que fazer em um incidente.
 | Sessão | Expira com 30 minutos parada ou 12 horas. Trocar a senha encerra as outras |
 | Páginas | Política de conteúdo sem código embutido, proteção CSRF, sem cache de páginas com dados |
 | Registros | Toda consulta filtra pelo dono. Um registro de outra pessoa responde "não encontrado" |
+| Contas separadas | O PostgreSQL confere o dono em cada tabela e recusa registros de outra conta, mesmo que uma consulta esqueça o filtro. Sem acesso aberto, nenhum registro aparece |
+| Cadastro | Só com convite: uso único, 7 dias, guardado como resumo e com limite de tentativas |
 | Banco | A aplicação usa um papel restrito, que não apaga o histórico financeiro nem a auditoria |
 | Comprovantes | Tipo real conferido, até 10 MB, cifrados com AES-256-GCM |
 | Cópias | Cifradas e conferidas; arquivo alterado é recusado |
@@ -20,6 +22,7 @@ O sistema nunca pede nem guarda senha de banco ou de cartão, CVV, PIN, token ou
 
 ## O que não protege
 
+- **Quem administra o servidor.** Essa pessoa alcança as chaves, o banco e as cópias de todas as contas. As telas não mostram os dados dos outros, mas o servidor permite.
 - **Quem usa a sua conta do Windows.** Essa pessoa alcança as chaves e o banco. Use senha no Windows e bloqueie a tela.
 - **O disco fora do computador.** Comprovantes e cópias são cifrados, mas o resto do banco não. Se o computador for levado, só a criptografia de disco do Windows protege. Confira em *Configurações → Privacidade e segurança → Criptografia do dispositivo*.
 - **Vírus.** Os anexos não passam por antivírus dentro do sistema.

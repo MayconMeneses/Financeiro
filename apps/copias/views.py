@@ -9,7 +9,7 @@ from apps.auditoria.servicos import registrar
 from apps.contas.confirmacao import confirmar_senha
 from apps.contas.forms import SenhaAtualForm
 from apps.copias import executar, pastas
-from apps.copias.situacao import responsavel, situacao
+from apps.copias.situacao import chave_na_tela, responsavel, situacao
 from apps.nucleo.acoes import ip_de
 from config.ambiente import AMBIENTE
 
@@ -56,6 +56,8 @@ def baixar(request, nome: str):
 @require_POST
 def chave(request):
     _exigir_responsavel(request)
+    if not chave_na_tela():
+        raise Http404
     form = SenhaAtualForm(request.POST, usuario=request.user, prefix="chave")
     status = confirmar_senha(request, form)
     if status != 200:

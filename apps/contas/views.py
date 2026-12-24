@@ -16,7 +16,7 @@ from apps.contas.forms import (
     SenhaAtualForm,
     TrocarSenhaForm,
 )
-from apps.contas.limites import TentativasEmExcesso
+from apps.contas.limites import TentativasEmExcesso, liberar, reservar
 from apps.contas.models import Sessao
 from apps.contas.navegador import descrever
 from apps.nucleo.dono import obter_do_usuario
@@ -33,23 +33,49 @@ def _iniciar_sessao(request, usuario) -> None:
     request.session["navegador"] = descrever(request.headers.get("User-Agent", ""))
 
 
+def _tentar_cadastro(request, form) -> int:
+    """Limita as tentativas de adivinhar o código. Errar outro campo não conta."""
+    conta = f"cadastro:{_ip(request)}"
+    try:
+        reservar(conta, _ip(request))
+    except TentativasEmExcesso as erro:
+        messages.error(request, aviso_de_espera(erro))
+        return 429
+    form.full_clean()
+    if not {"convite", "codigo_instalacao"} & form.errors.keys():
+        liberar(conta, _ip(request))
+    return 200
+
+
 @login_not_required
 @FORMULARIO
 def cadastrar(request):
-    if not servicos.cadastro_aberto():
-        return redirect("contas:entrar")
-    form = CadastroForm(request.POST or None)
-    if form.is_valid():
+    if request.user.is_authenticated:
+        return redirect("nucleo:inicio")
+    primeiro = servicos.cadastro_aberto()
+    form = CadastroForm(request.POST or None, primeiro=primeiro)
+    status = 200
+    if request.method == "POST":
+        status = _tentar_cadastro(request, form)
+    if status == 200 and form.is_valid():
         dados = form.cleaned_data
         try:
-            usuario, codigos = servicos.cadastrar_primeiro_usuario(
-                dados["email"], dados["nome"], dados["senha"], _ip(request)
+            usuario, codigos = servicos.cadastrar(
+                dados["email"],
+                dados["nome"],
+                dados["senha"],
+                _ip(request),
+                dados.get("convite", ""),
             )
-        except servicos.CadastroFechado:
-            return redirect("contas:entrar")
-        _iniciar_sessao(request, usuario)
-        return render(request, "contas/codigos.html", {"codigos": codigos, "primeiro": True})
-    return render(request, "contas/cadastrar.html", {"form": form})
+        except servicos.CadastroFechado:  # outra pessoa chegou antes
+            return redirect("contas:cadastrar")
+        except servicos.EmailEmUso:
+            form.add_error("email", "Já existe uma conta com este e-mail.")
+        else:
+            _iniciar_sessao(request, usuario)
+            return render(request, "contas/codigos.html", {"codigos": codigos, "primeiro": True})
+    contexto = {"form": form, "primeiro": primeiro}
+    return render(request, "contas/cadastrar.html", contexto, status=status)
 
 
 @login_not_required

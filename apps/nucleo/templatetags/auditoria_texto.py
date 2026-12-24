@@ -4,6 +4,8 @@ register = template.Library()
 
 TEXTOS = {
     "conta.criada": "Conta criada",
+    "convite.criado": "Convite criado",
+    "convite.cancelado": "Convite cancelado",
     "conta.senha_alterada": "Senha alterada",
     "conta.senha_recuperada": "Senha recuperada com código",
     "conta.recuperacao_falhou": "Tentativa de recuperação recusada",

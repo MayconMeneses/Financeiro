@@ -66,7 +66,7 @@ def test_consulta_de_outro_dono_parece_inexistente(ana, bruno):
 
 def test_toda_tabela_tem_dono_ou_excecao_conhecida():
     """Falha se um módulo novo criar tabela sem usuário."""
-    sem_dono = {"LimiteTentativa"}
+    sem_dono = {"LimiteTentativa", "Convite"}
     nossos = [c for c in apps.get_app_configs() if c.name.startswith("apps.")]
     assert len(nossos) >= 9
     for config in nossos:

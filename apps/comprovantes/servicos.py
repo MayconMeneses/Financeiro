@@ -2,6 +2,7 @@ import hashlib
 import re
 
 from django.db import transaction
+from django.db.models import Sum
 
 from apps.auditoria.servicos import registrar
 from apps.caixa.servicos import OperacaoInvalida
@@ -9,6 +10,7 @@ from apps.comprovantes.cifra import cifrar, decifrar
 from apps.comprovantes.models import Comprovante, ComprovanteConteudo
 
 TAMANHO_MAXIMO = 10 * 1024 * 1024
+COTA = 200 * 1024 * 1024  # por conta: o disco é dividido entre todas
 ASSINATURAS = {
     b"%PDF-": ("application/pdf", {"pdf"}),
     b"\xff\xd8\xff": ("image/jpeg", {"jpg", "jpeg"}),
@@ -42,6 +44,11 @@ def anexar(usuario, alvo: str, registro, nome: str, dados: bytes, ip: str):
     if iguais.filter(**{alvo: registro}).exists():
         raise OperacaoInvalida("Este mesmo arquivo já está anexado aqui.")
     repetido = iguais.first()
+    usado = Comprovante.objects.do_usuario(usuario).aggregate(soma=Sum("tamanho"))["soma"] or 0
+    if usado + len(dados) > COTA:
+        raise OperacaoInvalida(
+            "Seus comprovantes chegaram a 200 MB. Remova algum para anexar outro."
+        )
     comprovante = Comprovante.objects.create(
         usuario=usuario,
         nome=limpar_nome(nome),

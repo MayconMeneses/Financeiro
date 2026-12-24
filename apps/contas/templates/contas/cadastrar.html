@@ -3,7 +3,8 @@
 {% block largura %}estreita{% endblock %}
 {% block conteudo %}
 <h1>Crie sua conta</h1>
-<p class="entrada">Este é o primeiro acesso. Depois dele, o cadastro fecha e ninguém mais pode criar uma conta.</p>
+{% if primeiro %}<p class="entrada">Este é o primeiro acesso. Esta conta administra o sistema: convida outras pessoas e cuida das cópias de segurança.</p>
+{% else %}<p class="entrada">Para criar a conta, use o código do convite que você recebeu. Só você verá os seus dados.</p>{% endif %}
 <form method="post" class="pilha" novalidate>{% csrf_token %}
   {% include "nucleo/formulario.html" %}
   <button class="botao">Criar conta</button>

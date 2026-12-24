@@ -20,6 +20,7 @@ from apps.contas.models import LimiteTentativa, Usuario
 from apps.copias import executar
 from apps.despesas.models import Despesa
 from apps.importacao.models import LoteImportacao
+from apps.nucleo.isolamento import como_usuario
 from apps.nucleo.retencao import limpar_vencidos
 from apps.privacidade import exportar
 from tests.conftest import SENHA, entrar
@@ -100,6 +101,7 @@ def test_excluir_exige_a_frase(cliente_ana, ana):
 def test_exclui_tudo_de_uma_conta_e_nada_da_outra(cliente_ana, ana, bruno, monkeypatch):
     chamadas = []
     monkeypatch.setattr(executar, "rodar", lambda acao: chamadas.append(acao) or (True, ""))
+    Usuario.objects.update(administrador=False)  # quem administra não sai deixando outras contas
     povoar(ana, cliente_ana)
     povoar(bruno, entrar(email="bruno@exemplo.test")[0])
     antes, eventos = quantos(bruno), Evento.objects.filter(usuario=ana).count()
@@ -165,10 +167,10 @@ def test_funcao_de_exclusao_nao_e_publica_e_recusa_conta_inexistente():
     assert "search_path" in configuracao
     with (
         pytest.raises(DatabaseError, match="conta inexistente"),
-        transaction.atomic(),
+        como_usuario(99_999),
         connection.cursor() as c,
     ):
-        c.execute("SELECT excluir_conta(0)")
+        c.execute("SELECT excluir_conta(99999)")
 
 
 def test_aplicacao_continua_sem_apagar_o_historico(ana):

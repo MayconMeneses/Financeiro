@@ -15,11 +15,13 @@ from django.utils import timezone
 from apps.comprovantes.models import Comprovante
 from apps.comprovantes.servicos import abrir
 from apps.contas.models import Usuario
+from apps.nucleo.isolamento import como_usuario
 from apps.relatorios.exportar.texto import neutralizar
 
 # Só controle interno e segredos de acesso. Um teste cobra a decisão para cada tabela nova.
 FORA = {
     "sessao": "chaves de acesso",
+    "convite": "controle de quem pode criar conta",
     "codigo_recuperacao": "códigos em formato irreversível",
     "limite_tentativa": "contador sem identificação",
     "chave_operacao": "controle contra envio repetido",
@@ -120,21 +122,27 @@ def gerar(usuario) -> Iterator[bytes]:
         if not ja_aberta:  # tudo do mesmo instante, mesmo que você continue usando o sistema
             with connection.cursor() as cursor:
                 cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
-        pacote.writestr("LEIA-ME.txt", LEIA.format(quando=timezone.localtime()))
-        for modelo in modelos():
-            nome = f"planilhas/{modelo._meta.db_table}.csv"
-            with pacote.open(nome, "w") as arquivo:
-                _planilha(modelo, usuario, arquivo)
-            yield saida.retirar()
-        with pacote.open("dados.json", "w") as arquivo:
-            _json(usuario, arquivo)
-        yield saida.retirar()
-        comprovantes = Comprovante.objects.do_usuario(usuario).order_by("pk")
-        for comprovante in comprovantes.iterator(chunk_size=20):
-            tipo = TIPOS.get(comprovante.tipo.rsplit("/", 1)[-1].lower(), "bin")
-            pacote.writestr(f"comprovantes/{comprovante.pk}.{tipo}", abrir(comprovante))
-            yield saida.retirar()
+        # O envio acontece depois que o pedido terminou: a conta precisa ser dita de novo.
+        with como_usuario(usuario.pk):
+            yield from _conteudo(usuario, pacote, saida)
     yield saida.retirar()
+
+
+def _conteudo(usuario, pacote, saida) -> Iterator[bytes]:
+    pacote.writestr("LEIA-ME.txt", LEIA.format(quando=timezone.localtime()))
+    for modelo in modelos():
+        nome = f"planilhas/{modelo._meta.db_table}.csv"
+        with pacote.open(nome, "w") as arquivo:
+            _planilha(modelo, usuario, arquivo)
+        yield saida.retirar()
+    with pacote.open("dados.json", "w") as arquivo:
+        _json(usuario, arquivo)
+    yield saida.retirar()
+    comprovantes = Comprovante.objects.do_usuario(usuario).order_by("pk")
+    for comprovante in comprovantes.iterator(chunk_size=20):
+        tipo = TIPOS.get(comprovante.tipo.rsplit("/", 1)[-1].lower(), "bin")
+        pacote.writestr(f"comprovantes/{comprovante.pk}.{tipo}", abrir(comprovante))
+        yield saida.retirar()
 
 
 def _planilha(modelo, usuario, arquivo) -> None:

@@ -30,10 +30,9 @@ def test_primeiro_cadastro_grava_entra_e_mostra_codigos_uma_vez(settings):
     assert Evento.objects.filter(operacao="conta.criada", usuario=usuario).exists()
 
 
-def test_cadastro_fecha_depois_do_primeiro(ana):
+def test_depois_do_primeiro_so_com_convite(ana):
     _, r = cadastrar(email="intruso@exemplo.test")
-    assert r.status_code == 302
-    assert r.url == "/conta/entrar/"
+    assert r.context["form"].errors["convite"]
     assert Usuario.objects.count() == 1
 
 

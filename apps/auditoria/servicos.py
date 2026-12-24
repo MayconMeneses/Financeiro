@@ -3,6 +3,7 @@
 from typing import Any
 
 from apps.auditoria.models import Evento
+from apps.nucleo.isolamento import como_usuario
 from apps.nucleo.middleware import requisicao_atual
 
 PROIBIDOS = ("senha", "password", "codigo", "token", "chave", "conteudo", "sessao")
@@ -26,13 +27,14 @@ def registrar(
     """Deve ser chamada na mesma transação da operação que descreve."""
     _verificar(antes)
     _verificar(depois)
-    Evento.objects.create(
-        usuario=usuario,
-        operacao=operacao,
-        objeto_tipo=objeto._meta.label_lower if objeto is not None else "",
-        objeto_id=str(objeto.pk) if objeto is not None else "",
-        antes=antes,
-        depois=depois,
-        endereco_ip=ip or None,
-        requisicao="" if requisicao_atual.get() == "-" else requisicao_atual.get(),
-    )
+    with como_usuario(usuario.pk if usuario else None):
+        Evento.objects.create(
+            usuario=usuario,
+            operacao=operacao,
+            objeto_tipo=objeto._meta.label_lower if objeto is not None else "",
+            objeto_id=str(objeto.pk) if objeto is not None else "",
+            antes=antes,
+            depois=depois,
+            endereco_ip=ip or None,
+            requisicao="" if requisicao_atual.get() == "-" else requisicao_atual.get(),
+        )

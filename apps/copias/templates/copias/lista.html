@@ -19,10 +19,11 @@
 <section class="painel">
   <h2>Chave de recuperação</h2>
   {% if not chave_vista %}<p class="mensagem error">Você ainda não guardou a chave. Se {% if na_internet %}o servidor{% else %}este computador{% endif %} falhar, as cópias não abrem sem ela.</p>{% endif %}
-  <form method="post" action="{% url 'copias:chave' %}" class="pilha" novalidate>{% csrf_token %}
+  {% if chave_na_tela %}<form method="post" action="{% url 'copias:chave' %}" class="pilha" novalidate>{% csrf_token %}
     {% include "nucleo/formulario.html" %}
     <button class="secundario">Mostrar a chave</button>
   </form>
+  {% else %}<p>Ela abre os dados de todas as contas. Por isso, com mais de uma conta, só aparece no terminal {% if na_internet %}do servidor{% else %}deste computador{% endif %}: <code>python scripts/copia.py chave real</code></p>{% endif %}
 </section>
 <section class="painel">
   <h2>Cópias {% if na_internet %}no servidor{% else %}neste computador{% endif %}</h2>

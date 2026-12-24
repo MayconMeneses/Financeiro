@@ -1,0 +1,33 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}Contas e convites{% endblock %}
+{% block largura %}texto{% endblock %}
+{% block conteudo %}
+<h1>Contas e convites</h1>
+<p class="entrada">Cada pessoa tem o próprio acesso e só vê os próprios dados. Você também não vê os lançamentos dela por aqui.</p>
+{% if codigo %}<section class="painel" role="status">
+  <h2>Convite criado</h2>
+  <p>Envie estes dois dados para a pessoa. O código aparece só agora, vale por 7 dias e cria uma única conta.</p>
+  <p>Endereço:<br><strong class="quebra">{{ endereco }}</strong></p>
+  <p>Código do convite:<br><strong class="quebra"><code>{{ codigo }}</code></strong></p>
+</section>{% endif %}
+<section class="painel">
+  <h2>Convidar</h2>
+  <form method="post" class="pilha" novalidate>{% csrf_token %}
+    {% include "nucleo/formulario.html" %}
+    <button class="botao">Criar convite</button>
+  </form>
+</section>
+<section class="painel">
+  <h2>Convites em aberto</h2>
+  {% if convites %}<ul class="linhas">
+  {% for c in convites %}<li><div class="quebra">{{ c.para }}<p class="ajuda">Vale até {{ c.expira_em|date:"d/m/Y H:i" }}</p></div>
+    <form method="post" action="{% url 'contas:cancelar_convite' c.pk %}">{% csrf_token %}<button class="secundario" aria-label="Cancelar o convite de {{ c.para }}">Cancelar</button></form></li>{% endfor %}
+  </ul>{% else %}<p>Nenhum convite em aberto.</p>{% endif %}
+</section>
+<section class="painel">
+  <h2>Contas</h2>
+  <ul class="linhas">
+  {% for c in contas %}<li><div>{{ c.nome }}{% if c.administrador %} <span class="etiqueta">Administra</span>{% endif %}<p class="ajuda quebra">{{ c.email }}</p></div><span>Desde {{ c.criado_em|date:"d/m/Y" }}</span></li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

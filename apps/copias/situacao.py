@@ -2,7 +2,8 @@
 
 from datetime import datetime, timedelta
 
-from apps.auditoria.models import Evento
+from django.db import connection
+
 from apps.contas.models import Usuario
 from apps.copias import pastas
 from config.ambiente import AMBIENTE
@@ -12,8 +13,13 @@ AUTOMATICOS = ("real", "demo")  # os que scripts/servir.py copia sozinho
 
 
 def responsavel(usuario) -> bool:
-    """A cópia tem o banco inteiro: só a primeira conta, que instalou o sistema, mexe nela."""
-    return Usuario.objects.order_by("pk").values_list("pk", flat=True).first() == usuario.pk
+    """A cópia tem o banco inteiro: só quem administra o sistema mexe nela."""
+    return usuario.administrador
+
+
+def chave_na_tela() -> bool:
+    """A chave abre os dados de todos. Com mais de uma conta, ela só sai pelo terminal."""
+    return Usuario.objects.count() == 1
 
 
 def _data(registro: dict | None) -> datetime | None:
@@ -31,6 +37,7 @@ def situacao() -> dict:
         "testada_em": _data(estado.get("teste")),
         "fora_em": _data(estado.get("fora")),
         "baixada_em": _data(estado.get("baixada")),
+        "chave_na_tela": chave_na_tela(),
         "chave_vista": bool(estado.get("chave_vista")),
         "erros": [e["texto"] for e in (estado.get("erro"), estado.get("fora_erro")) if e],
     }
@@ -42,7 +49,9 @@ def _atrasada(ultima: dict | None) -> bool:
         return True
     if datetime.fromisoformat(ultima["quando"]) + ATRASO > datetime.now():
         return False
-    return Evento.objects.filter(pk__gt=ultima["evento"]).exists()
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT ultimo_evento()")
+        return cursor.fetchone()[0] > ultima["evento"]
 
 
 def aviso(usuario) -> str:

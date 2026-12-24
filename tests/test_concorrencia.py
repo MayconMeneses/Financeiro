@@ -60,15 +60,13 @@ def simultaneos(quantidade, funcao):
 
 
 def test_dois_primeiros_cadastros_ao_mesmo_tempo():
-    r = simultaneos(
-        4, lambda n: servicos.cadastrar_primeiro_usuario(f"u{n}@x.test", "U", SENHA, "127.0.0.1")
-    )
+    r = simultaneos(4, lambda n: servicos.cadastrar(f"u{n}@x.test", "U", SENHA, "127.0.0.1"))
     assert r == ["CadastroFechado"] * 3 + ["ok"]
     assert Usuario.objects.count() == 1
 
 
 def test_mesmo_codigo_usado_ao_mesmo_tempo():
-    usuario, codigos = servicos.cadastrar_primeiro_usuario("a@x.test", "A", SENHA, "127.0.0.1")
+    usuario, codigos = servicos.cadastrar("a@x.test", "A", SENHA, "127.0.0.1")
     r = simultaneos(
         3, lambda n: servicos.recuperar_senha("a@x.test", codigos[0], f"{SENHA} {n}", "127.0.0.1")
     )
@@ -77,7 +75,7 @@ def test_mesmo_codigo_usado_ao_mesmo_tempo():
 
 
 def test_tentativas_simultaneas_nao_escapam_do_limite():
-    servicos.cadastrar_primeiro_usuario("a@x.test", "A", SENHA, "127.0.0.1")
+    servicos.cadastrar("a@x.test", "A", SENHA, "127.0.0.1")
     r = simultaneos(
         10, lambda n: servicos.verificar_acesso(None, "a@x.test", "errada", "127.0.0.1")
     )

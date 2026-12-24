@@ -16,9 +16,10 @@
   <h2>Excluir a conta</h2>
   <p><strong>Não dá para desfazer.</strong> Todos os lançamentos, cartões, reservas e comprovantes são apagados. Do histórico, resta só o tipo e a hora de cada operação, sem identificação.</p>
   <p class="ajuda">Se quiser guardar algo, baixe seus dados antes. Arquivos que você já baixou não são apagados.</p>
-  <form method="post" action="{% url 'dados:excluir' %}" class="pilha" novalidate>{% csrf_token %}
+  {% if outras_contas %}{% if user.administrador %}<p class="mensagem error">Você administra o sistema e há outras contas nele. Enquanto elas existirem, a sua não pode ser excluída.</p>{% else %}<p>As cópias de segurança feitas antes ainda guardam seus dados até vencerem, em cerca de 6 meses.</p>{% endif %}{% endif %}
+  {% if form_excluir %}<form method="post" action="{% url 'dados:excluir' %}" class="pilha" novalidate>{% csrf_token %}
     {% include "nucleo/formulario.html" with form=form_excluir %}
     <button class="botao perigo">Excluir a conta</button>
-  </form>
+  </form>{% endif %}
 </section>
 {% endblock %}

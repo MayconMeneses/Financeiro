@@ -3,7 +3,7 @@
 {% block titulo %}Segurança{% endblock %}
 {% block conteudo %}
 <h1>Segurança da conta</h1>
-<p><a href="{% url 'copias:lista' %}">Cópias de segurança</a> · <a href="{% url 'dados:dados' %}">Exportar os dados ou excluir a conta</a></p>
+<p>{% if user.administrador %}<a href="{% url 'copias:lista' %}">Cópias de segurança</a> · {% endif %}<a href="{% url 'dados:dados' %}">Exportar os dados ou excluir a conta</a></p>
 <section class="painel">
   <h2>Acessos abertos</h2>
   <ul class="linhas">

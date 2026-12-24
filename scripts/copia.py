@@ -39,6 +39,7 @@ def listar(ambiente: str, _valor: str) -> None:
 
 def chave(ambiente: str, _valor: str) -> None:
     print(pastas.ler_segredos(ambiente)["FIN_CHAVE_COPIAS"])
+    pastas.anotar(ambiente, chave_vista=True)
 
 
 def destino(ambiente: str, valor: str) -> None:

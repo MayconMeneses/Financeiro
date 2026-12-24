@@ -42,7 +42,8 @@
         <a href="{% url 'categorias:lista' %}">Categorias</a>
         <a href="{% url 'caixa:configurar' %}">Saldo e metas</a>
         <a href="{% url 'contas:seguranca' %}">Segurança</a>
-        <a href="{% url 'copias:lista' %}">Cópias de segurança</a>
+        {% if user.administrador %}<a href="{% url 'copias:lista' %}">Cópias de segurança</a>
+        <a href="{% url 'contas:convites' %}">Contas e convites</a>{% endif %}
         <a href="{% url 'dados:dados' %}">Seus dados</a>
         <a href="{% url 'nucleo:ajuda' %}">Ajuda</a>
         <form method="post" action="{% url 'contas:sair' %}">{% csrf_token %}<button class="discreto">Sair</button></form>

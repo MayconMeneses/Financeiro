@@ -8,8 +8,10 @@ class GerenteDeUsuarios(BaseUserManager["Usuario"]):
     def get_by_natural_key(self, username):
         return self.get(email=normalizar_email(username))
 
-    def criar(self, email: str, nome: str, senha: str) -> Usuario:
-        usuario = self.model(email=normalizar_email(email), nome=nome.strip())
+    def criar(self, email: str, nome: str, senha: str, *, administrador: bool = False) -> Usuario:
+        usuario = self.model(
+            email=normalizar_email(email), nome=nome.strip(), administrador=administrador
+        )
         usuario.set_password(senha)
         usuario.save(using=self._db)
         return usuario
@@ -23,6 +25,8 @@ class Usuario(AbstractBaseUser):
     email = models.EmailField("e-mail", unique=True)
     nome = models.CharField(max_length=80)
     is_active = models.BooleanField(default=True)
+    # Convida pessoas e cuida das cópias. Não dá acesso aos lançamentos de ninguém.
+    administrador = models.BooleanField(default=False)
     criado_em = models.DateTimeField(auto_now_add=True)
 
     objects = GerenteDeUsuarios()
@@ -60,6 +64,20 @@ class CodigoRecuperacao(RegistroDoUsuario):
         constraints = [
             models.UniqueConstraint(fields=["usuario", "codigo_hash"], name="codigo_unico")
         ]
+
+
+class Convite(models.Model):
+    """Permite criar uma conta. Consultado antes de existir acesso: por isso não tem dono."""
+
+    codigo_hash = models.CharField(max_length=64, unique=True)
+    para = models.CharField(max_length=80)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    expira_em = models.DateTimeField()
+    usado_em = models.DateTimeField(null=True)
+
+    class Meta:
+        db_table = "convite"
+        ordering = ["-id"]
 
 
 class LimiteTentativa(models.Model):

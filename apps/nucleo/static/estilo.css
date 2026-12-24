@@ -56,3 +56,4 @@ button:disabled { opacity: .6; cursor: progress; }
 .rodape { display: flex; gap: var(--e3); justify-content: center; padding: var(--e2); font-size: .92rem; border-top: 1px solid var(--linha); }
 .rodape a { display: inline-flex; align-items: center; min-height: 44px; }
 @media print { .topo, .rodape, .aviso-ambiente { display: none; } }
+.quebra { overflow-wrap: anywhere; }
