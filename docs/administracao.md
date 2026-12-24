@@ -107,5 +107,6 @@ No Windows, o sistema só responde no próprio computador, e a porta 8400 não d
 - Guarde `/dados` em um volume. Ali ficam o banco, as chaves e as cópias.
 - Publique a porta 8400 só em `127.0.0.1`. O servidor web precisa enviar `X-Forwarded-For` e `X-Forwarded-Proto` e manter o caminho no endereço.
 - Construa a imagem com `--build-arg VERSAO=<commit>`. Quando a versão muda, o contêiner copia os dados, testa a cópia e atualiza o banco antes de abrir.
+- Para atualizar sozinho, o servidor pode consultar o repositório e trocar a imagem. Pare o contêiner e guarde o volume antes da troca. Se a versão nova cair ou não ficar saudável, devolva o volume e a imagem anteriores.
 - Em domínio dividido, o HSTS fica por conta do servidor web. Um subdomínio próprio isola melhor o sistema dos outros sites.
 - As cópias ficam no mesmo servidor. Baixe uma de vez em quando.
