@@ -80,3 +80,10 @@ def test_paginas_publicas_e_robots():
     for url in ("/privacidade/", "/termos/", "/saude/"):
         assert Client().get(url).status_code == 200
     assert "Disallow: /" in Client().get("/robots.txt").content.decode()
+
+
+def test_painel_central_ve_o_sistema_no_ar(monkeypatch):
+    """Sem estes dois endereços exatos, o painel central avisa que o sistema caiu."""
+    monkeypatch.setenv("FIN_VERSAO", "bd99e8ecd6575da79c67dfe18a23b5018ddeb5b9")
+    assert Client().get("/readyz").status_code == 200
+    assert Client().get("/version").json() == {"commit": "bd99e8ecd657"}

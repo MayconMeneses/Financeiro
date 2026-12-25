@@ -22,6 +22,8 @@ O sistema não tem API pública. São páginas e formulários para o navegador, 
 | `/servico.js` | GET | Livre | `nucleo:servico` |
 | `/sistema-fechado/` | GET | Livre | `nucleo:sem_conexao` |
 | `/saude/` | GET | Livre | `nucleo:saude` |
+| `/readyz` | GET | Livre | `nucleo:pronto` |
+| `/version` | GET | Livre | `nucleo:versao` |
 | `/robots.txt` | GET | Livre | `nucleo:robots` |
 | `/conta/cadastrar/` | GET, POST | Livre | `contas:cadastrar` |
 | `/conta/entrar/` | GET, POST | Livre | `contas:entrar` |

@@ -13,6 +13,7 @@ PUBLICAS = {
     "contas:cadastrar", "contas:entrar", "contas:recuperar",
     "contas:pedir_link", "contas:nova_senha",
     "nucleo:privacidade", "nucleo:termos", "nucleo:saude", "nucleo:robots",
+    "nucleo:pronto", "nucleo:versao",
     "nucleo:ajuda", "nucleo:manifesto", "nucleo:servico", "nucleo:sem_conexao",
     "assinaturas:aviso", "central:ativar", "central:cadastrar", "central:atualizar",
 }  # fmt: skip

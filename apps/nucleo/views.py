@@ -1,3 +1,5 @@
+import os
+
 from django.contrib.auth.decorators import login_not_required
 from django.db import connection
 from django.http import HttpResponse, JsonResponse
@@ -47,6 +49,12 @@ def saude(request):
     with connection.cursor() as cursor:
         cursor.execute("SELECT 1")
     return JsonResponse({"estado": "ok"})
+
+
+@login_not_required
+@require_safe
+def versao(request):
+    return JsonResponse({"commit": os.environ.get("FIN_VERSAO", "")[:12] or "unknown"})
 
 
 @login_not_required

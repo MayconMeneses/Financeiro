@@ -12,5 +12,8 @@ urlpatterns = [
     path("servico.js", aplicativo.servico, name="servico"),
     path("sistema-fechado/", aplicativo.sem_conexao, name="sem_conexao"),
     path("saude/", views.saude, name="saude"),
+    # Endereços que o painel central consulta para saber se o sistema está no ar.
+    path("readyz", views.saude, name="pronto"),
+    path("version", views.versao, name="versao"),
     path("robots.txt", views.robots, name="robots"),
 ]
