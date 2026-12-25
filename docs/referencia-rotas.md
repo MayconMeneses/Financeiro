@@ -154,6 +154,7 @@ O sistema não tem API pública. São páginas e formulários para o navegador, 
 | `/central/cancelar/` | GET, POST | Com login | `central:cancelar` |
 | `/central/ativar/<str:codigo>/` | GET, POST | Livre | `central:ativar` |
 | `/central/contas/` | POST | Livre | `central:cadastrar` |
+| `/central/contas/excluir/` | POST | Livre | `central:excluir` |
 | `/central/atualizar/` | POST | Livre | `central:atualizar` |
 | `/assinatura/` | GET | Com login | `assinaturas:painel` |
 | `/assinatura/mensal/` | POST | Com login | `assinaturas:mensal` |

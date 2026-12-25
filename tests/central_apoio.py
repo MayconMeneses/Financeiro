@@ -58,16 +58,12 @@ def nova_chave() -> str:
     return "rk_live_" + secrets.token_hex(32)
 
 
-def pedir_cadastro(cliente=42, chave="", numero="", momento=None, assinatura=None, **mudancas):
-    dados = {
-        "action": "create-account", "clientId": cliente, "name": "Caio",
-        "email": "caio@exemplo.test", "apiKey": chave or nova_chave(), "operator": "operador.1",
-    } | mudancas  # fmt: skip
+def pedir(caminho, dados, numero="", momento=None, assinatura=None):
     corpo = json.dumps(dados).encode()
     numero = numero or secrets.token_hex(16)
     momento = str(int(time.time()) if momento is None else momento)
     return Client().post(
-        "/central/contas/",
+        caminho,
         corpo,
         content_type="application/json",
         headers={
@@ -76,6 +72,14 @@ def pedir_cadastro(cliente=42, chave="", numero="", momento=None, assinatura=Non
             "X-Central-Signature": assinatura or recebimento.assinar(momento, numero, corpo),
         },
     )
+
+
+def pedir_cadastro(cliente=42, chave="", numero="", momento=None, assinatura=None, **mudancas):
+    dados = {
+        "action": "create-account", "clientId": cliente, "name": "Caio",
+        "email": "caio@exemplo.test", "apiKey": chave or nova_chave(), "operator": "operador.1",
+    } | mudancas  # fmt: skip
+    return pedir("/central/contas/", dados, numero, momento, assinatura)
 
 
 @pytest.fixture

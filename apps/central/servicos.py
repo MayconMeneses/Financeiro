@@ -15,12 +15,17 @@ from apps.central.models import LigacaoCentral, SituacaoCentral
 from apps.contas.models import Usuario
 from apps.contas.servicos import TRAVA_DE_CADASTRO, EmailEmUso, criar_com_codigos
 from apps.nucleo.isolamento import como_usuario
+from apps.privacidade.servicos import excluir_conta
 
 VALIDADE = timedelta(hours=72)
 
 
 class AtivacaoInvalida(Exception):
     pass
+
+
+class ContaProtegida(Exception):
+    """Quem administra só exclui a própria conta por aqui, com a senha."""
 
 
 def _resumo(codigo: str) -> str:
@@ -80,6 +85,23 @@ def ativar(codigo: str, nome: str, senha: str, ip: str):
     ligacao.conta, ligacao.ativacao_hash, ligacao.ativacao_ate = usuario, None, None
     ligacao.save()
     return usuario, codigos
+
+
+@transaction.atomic
+def excluir(cliente: int) -> bool:
+    """Apaga a conta ou o convite do cliente. A cobrança já foi encerrada pelo painel."""
+    _travar_cadastros()  # uma ativação ao mesmo tempo espera, e o link já não vale
+    ligacao = LigacaoCentral.objects.select_related("conta").filter(cliente=cliente).first()
+    if ligacao is None:
+        return False
+    if ligacao.conta is None:
+        ligacao.delete()
+    elif ligacao.conta.administrador:
+        raise ContaProtegida
+    else:
+        excluir_conta(ligacao.conta)
+    registrar("central.exclusao", depois={"cliente": cliente})
+    return True
 
 
 def ligacao_de(usuario) -> LigacaoCentral | None:

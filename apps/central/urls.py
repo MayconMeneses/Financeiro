@@ -10,5 +10,6 @@ urlpatterns = [
     path("cancelar/", views.cancelar, name="cancelar"),
     path("ativar/<str:codigo>/", views.ativar, name="ativar"),
     path("contas/", recebimento.cadastrar, name="cadastrar"),
+    path("contas/excluir/", recebimento.excluir, name="excluir"),
     path("atualizar/", recebimento.atualizar, name="atualizar"),
 ]

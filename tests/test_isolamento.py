@@ -16,6 +16,7 @@ PUBLICAS = {
     "nucleo:pronto", "nucleo:versao",
     "nucleo:ajuda", "nucleo:manifesto", "nucleo:servico", "nucleo:sem_conexao",
     "assinaturas:aviso", "central:ativar", "central:cadastrar", "central:atualizar",
+    "central:excluir",
 }  # fmt: skip
 
 
