@@ -146,3 +146,9 @@ O sistema não tem API pública. São páginas e formulários para o navegador, 
 | `/conta/dados/` | GET | Com login | `dados:dados` |
 | `/conta/dados/baixar/` | POST | Com login | `dados:baixar` |
 | `/conta/dados/excluir/` | POST | Com login | `dados:excluir` |
+| `/assinatura/` | GET | Com login | `assinaturas:painel` |
+| `/assinatura/mensal/` | POST | Com login | `assinaturas:mensal` |
+| `/assinatura/anual/` | POST | Com login | `assinaturas:anual` |
+| `/assinatura/conferir/` | POST | Com login | `assinaturas:conferir` |
+| `/assinatura/cancelar/` | GET, POST | Com login | `assinaturas:cancelar` |
+| `/assinatura/aviso/` | POST | Livre | `assinaturas:aviso` |

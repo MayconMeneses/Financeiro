@@ -12,6 +12,7 @@ from apps.contas.models import Usuario
 from apps.nucleo.tempo import hoje
 from scripts.banco import BANCOS_DE_TESTE
 from tests.isolamento_apoio import criar_regra_de_teste
+from tests.mercadopago_apoio import mp  # noqa: F401 - disponível para todos os testes
 
 pytest_plugins = ["tests.navegador", "tests.copias_apoio"]
 SENHA = "girassol amarelo 47 na janela"

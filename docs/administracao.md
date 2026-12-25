@@ -67,10 +67,24 @@ Os arquivos ficam em `C:\FinanceiroDados\segredos`: `real.env` para o sistema e 
 | `FIN_ENDERECOS` | Endereços aceitos, separados por vírgula | `localhost,127.0.0.1` |
 | `FIN_CODIGO_INSTALACAO` | Código pedido para criar a primeira conta. Obrigatório com `FIN_HTTPS=1` | nenhum |
 | `FIN_EMAIL_SERVIDOR`, `FIN_EMAIL_PORTA`, `FIN_EMAIL_USUARIO`, `FIN_EMAIL_SENHA`, `FIN_EMAIL_REMETENTE` | Serviço SMTP que envia o link de nova senha. Sem eles, só os códigos de recuperação funcionam | desligado, porta 465 |
+| `FIN_MP_TOKEN`, `FIN_MP_SEGREDO` | Chave de acesso e segredo dos avisos do Mercado Pago. Com as duas, o sistema passa a cobrar das contas que não administram | cobrança desligada |
 
 **Não altere** `FIN_CHAVE_SECRETA`, `FIN_CHAVE_COMPROVANTES` e `FIN_CHAVE_COPIAS`: comprovantes e cópias deixariam de abrir.
 
 Duas opções são variáveis do Windows, e não linhas do arquivo: `FIN_PG_BIN`, se o PostgreSQL estiver em outra pasta, e `FIN_DADOS`, para usar outra pasta de dados.
+
+## Cobrança
+
+Desligada por padrão. Com `FIN_MP_TOKEN` e `FIN_MP_SEGREDO` preenchidos:
+
+- cada conta que não administra o sistema ganha 7 dias de teste, contados do primeiro uso com a cobrança ligada. Isso inclui as contas antigas;
+- o plano mensal é uma assinatura no cartão. O anual é um pagamento único, por Pix ou cartão;
+- vencido o prazo, há 7 dias de tolerância. Depois, a conta só abre as telas de assinatura, segurança e dados. Nada é apagado;
+- excluir ou bloquear uma conta cancela a assinatura mensal dela.
+
+Preços e prazos ficam em `apps/assinaturas/planos.py`, e também aparecem nos termos, na ajuda e na criação de conta.
+
+No painel do Mercado Pago, em *Webhooks*, use o endereço do sistema seguido de `/assinatura/aviso/` e marque *Pagamentos* e *Planos e assinaturas*. O segredo mostrado ali é o `FIN_MP_SEGREDO`. Um aviso perdido não prejudica ninguém: o sistema confere os pagamentos a cada hora.
 
 ## Comandos
 

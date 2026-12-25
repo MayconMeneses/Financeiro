@@ -83,6 +83,25 @@ Só existe depois que o usuário confirma que antecipou no aplicativo do banco.
 
 Restrições e índices: `antecipacao_positiva`.
 
+## assinatura
+
+Prazo de uso da conta e a assinatura mensal no Mercado Pago. Nenhum dado de cartão.
+
+| Coluna | Tipo |
+|---|---|
+| `id` | bigint, único |
+| `usuario_id` | bigint, → `usuario` |
+| `referencia` | varchar(60), único |
+| `teste_ate` | date |
+| `pago_ate` | date, opcional |
+| `mensal_numero` | varchar(64) |
+| `mensal_situacao` | varchar(12) |
+| `autorizada_em` | date, opcional |
+| `pedido_em` | timestamp with time zone, opcional |
+| `conferida_em` | timestamp with time zone, opcional |
+
+Restrições e índices: `uma_assinatura_por_conta`.
+
 ## auditoria_evento
 
 Registro de auditoria. O papel da aplicação não pode alterar nem apagar.
@@ -488,6 +507,22 @@ Só inclusão: mudar o orçamento cria uma versão, e as anteriores ficam no his
 | `criada_em` | timestamp with time zone |
 
 Restrições e índices: `orcamento_mes_dia_1`, `orcamento_nao_negativo`, `orcamento_v_usuario_33b9ac_idx`.
+
+## pagamento_assinatura
+
+Pagamento da assinatura do sistema, como informado pelo Mercado Pago.
+
+| Coluna | Tipo |
+|---|---|
+| `id` | bigint, único |
+| `usuario_id` | bigint, → `usuario` |
+| `numero` | varchar(64), único |
+| `plano` | varchar(6) |
+| `valor` | bigint |
+| `situacao` | varchar(20) |
+| `aprovado_em` | timestamp with time zone |
+
+Restrições e índices: `pagamento_assinatura_positivo`.
 
 ## pagamento_despesa
 

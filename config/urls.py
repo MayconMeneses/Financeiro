@@ -21,6 +21,7 @@ urlpatterns = [
     path("comprovantes/", include("apps.comprovantes.urls")),
     path("copias/", include("apps.copias.urls")),
     path("conta/dados/", include("apps.privacidade.urls")),
+    path("assinatura/", include("apps.assinaturas.urls")),
 ]
 handler404 = "apps.nucleo.views.pagina_404"
 handler500 = "apps.nucleo.views.pagina_500"

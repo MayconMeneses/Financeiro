@@ -17,6 +17,7 @@
   <li>Os comprovantes que você anexar, cifrados dentro do banco de dados.</li>
   <li>Dos arquivos importados, só o nome, um resumo que identifica o arquivo e as linhas que você confirmou. O arquivo não é guardado. Enquanto você não confirma nem descarta, o conteúdo lido fica em espera.</li>
   <li>O histórico das operações feitas na conta.</li>
+  {% if cobranca_ligada %}<li>Da sua assinatura: o plano, a situação e a data, o valor e o número de cada pagamento. Os dados do cartão ficam só com o Mercado Pago.</li>{% endif %}
 </ul>
 <h2>O que nunca é pedido</h2>
 <p>Senha de banco ou de cartão, CVV, PIN, token ou número completo de cartão.</p>
@@ -35,5 +36,6 @@
 <p>Relatórios e a exportação dos seus dados saem sem proteção de senha. Guarde-os em lugar seguro. As cópias de segurança saem cifradas e só abrem com a chave de recuperação.</p>
 <p>O sistema não consegue apagar arquivos que você já baixou ou levou para outro lugar.</p>
 <h2>Compartilhamento e cookies</h2>
-<p>{% if email_ligado %}Se você pedir uma nova senha, seu e-mail e o nome da conta passam por um serviço de envio de mensagens, que pode ficar fora do Brasil. Nenhum lançamento é enviado. Fora isso, o{% else %}O{% endif %} sistema não envia dados a terceiros nem usa rastreamento. São usados dois cookies essenciais: um mantém o acesso e o outro protege os formulários.</p>
+{% if cobranca_ligada %}<p>Ao assinar, o Mercado Pago recebe o e-mail que você informar, o plano, o valor e um código que identifica a assinatura. O que você digita na página dele segue a política de privacidade dele. Nenhum lançamento é enviado.</p>{% endif %}
+<p>{% if email_ligado %}Se você pedir uma nova senha, seu e-mail e o nome da conta passam por um serviço de envio de mensagens, que pode ficar fora do Brasil. Nenhum lançamento é enviado. Fora isso{% if cobranca_ligada %} e do pagamento da assinatura{% endif %}, o{% elif cobranca_ligada %}Fora o pagamento da assinatura, o{% else %}O{% endif %} sistema não envia dados a terceiros nem usa rastreamento. São usados dois cookies essenciais: um mantém o acesso e o outro protege os formulários.</p>
 {% endblock %}

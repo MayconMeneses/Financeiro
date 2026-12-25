@@ -1,0 +1,43 @@
+{% extends "nucleo/base.html" %}{% load financas %}
+{% block titulo %}Assinatura{% endblock %}
+{% block largura %}texto{% endblock %}
+{% block conteudo %}
+<h1>Assinatura</h1>
+<section class="painel">
+  <h2>{% if prazo.situacao == 'teste' %}Teste grátis{% elif prazo.situacao == 'em_dia' %}Em dia{% elif prazo.situacao == 'espera' %}Aguardando a primeira cobrança{% elif prazo.situacao == 'atraso' %}Pagamento vencido{% else %}Uso encerrado{% endif %}</h2>
+  {% if prazo.situacao == 'teste' %}<p>Você pode usar tudo até {{ prazo.vence|date:"d/m/Y" }}, sem pagar nada.</p>
+  {% elif prazo.situacao == 'em_dia' %}<p>O que já foi pago vale até {{ prazo.vence|date:"d/m/Y" }}.</p>
+  {% elif prazo.situacao == 'espera' %}<p>O Mercado Pago ainda vai confirmar o pagamento. O uso está liberado até {{ prazo.ate|date:"d/m/Y" }}.</p>
+  {% elif prazo.situacao == 'atraso' %}<p>O prazo pago terminou em {{ prazo.vence|date:"d/m/Y" }}. O uso continua liberado até {{ prazo.ate|date:"d/m/Y" }} para você regularizar.</p>
+  {% else %}<p>O prazo terminou em {{ prazo.vence|date:"d/m/Y" }}. Seus dados continuam guardados e voltam assim que um pagamento for aprovado.</p>
+  <p>Você ainda pode <a href="{% url 'dados:dados' %}">baixar seus dados ou excluir a conta</a>.</p>{% endif %}
+  {% if assinatura.mensal_situacao == 'authorized' %}<p>Assinatura mensal ativa: a cobrança é feita no cartão, todo mês.</p>
+  <p><a class="secundario" href="{% url 'assinaturas:cancelar' %}">Cancelar a assinatura mensal</a></p>
+  {% elif assinatura.mensal_situacao == 'paused' %}<p class="mensagem error">O Mercado Pago pausou a assinatura mensal, em geral por recusa do cartão. Assine de novo para informar outro cartão.</p>{% endif %}
+  {% if assinatura.pedido_em %}<form method="post" action="{% url 'assinaturas:conferir' %}">{% csrf_token %}
+    <button class="secundario">Já paguei, conferir agora</button>
+  </form>{% endif %}
+</section>
+{% if assinatura.mensal_situacao != 'authorized' and not anual_em_vigor %}<section class="painel">
+  <h2>Mensal: {{ preco_mensal|reais }}</h2>
+  <p>Cobrado todo mês no cartão de crédito ou no saldo do Mercado Pago, até você cancelar.{% if prazo.situacao == 'teste' or prazo.situacao == 'em_dia' %} A primeira cobrança fica para o fim do prazo atual.{% endif %}</p>
+  <form method="post" action="{% url 'assinaturas:mensal' %}" class="pilha" novalidate>{% csrf_token %}
+    {% include "nucleo/formulario.html" %}
+    <button class="botao">Assinar o mensal</button>
+  </form>
+</section>{% endif %}
+{% if not anual_em_vigor or prazo.aviso %}<section class="painel">
+  <h2>Anual: {{ preco_anual|reais }}</h2>
+  <p>Um pagamento só, por Pix ou cartão, para 12 meses de uso. Sai pelo preço de 10 meses e não se renova sozinho.{% if prazo.liberado %} Os dias que ainda faltam não se perdem.{% endif %}{% if assinatura.mensal_situacao == 'authorized' %} A assinatura mensal é cancelada quando o pagamento for aprovado.{% endif %}</p>
+  <form method="post" action="{% url 'assinaturas:anual' %}">{% csrf_token %}
+    <button class="{% if assinatura.mensal_situacao == 'authorized' %}secundario{% else %}botao{% endif %}">Pagar o anual</button>
+  </form>
+</section>{% endif %}
+{% if pagamentos %}<section class="painel">
+  <h2>Pagamentos</h2>
+  <ul class="linhas">
+  {% for p in pagamentos %}<li><div>{{ p.get_plano_display }}<p class="ajuda">{{ p.aprovado_em|date:"d/m/Y" }}{% if p.situacao not in p.VALIDAS %} · Devolvido ou cancelado{% endif %}</p></div><strong>{{ p.valor|reais }}</strong></li>{% endfor %}
+  </ul>
+</section>{% endif %}
+<p class="ajuda">O pagamento é feito na página do Mercado Pago. O sistema não recebe nem guarda dados do cartão.</p>
+{% endblock %}

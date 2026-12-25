@@ -14,6 +14,7 @@ PUBLICAS = {
     "contas:pedir_link", "contas:nova_senha",
     "nucleo:privacidade", "nucleo:termos", "nucleo:saude", "nucleo:robots",
     "nucleo:ajuda", "nucleo:manifesto", "nucleo:servico", "nucleo:sem_conexao",
+    "assinaturas:aviso",
 }  # fmt: skip
 
 

@@ -3,7 +3,7 @@ from django.shortcuts import redirect
 from apps.caixa.servicos import configuracao
 
 # Funcionam mesmo antes de o saldo inicial ser informado.
-LIVRES = {"contas", "caixa", "copias", "dados"}
+LIVRES = {"contas", "caixa", "copias", "dados", "assinaturas"}
 
 
 class PrimeiroAcesso:

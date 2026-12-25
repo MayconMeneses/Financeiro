@@ -6,6 +6,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
 
+from apps.assinaturas.mercadopago import Indisponivel
+from apps.assinaturas.servicos import encerrar_cobranca
+from apps.caixa.servicos import OperacaoInvalida
 from apps.contas import convites, servicos
 from apps.contas.forms import ConviteForm
 from apps.contas.models import Usuario
@@ -51,6 +54,12 @@ def bloqueio(request, pk: int, acao: str):
     alvo = get_object_or_404(Usuario, pk=pk, administrador=False)
     bloquear = acao == "bloquear"
     servicos.mudar_bloqueio(request.user, alvo, bloquear, ip_de(request))
+    if bloquear:
+        try:
+            encerrar_cobranca(alvo)
+        except Indisponivel, OperacaoInvalida:
+            messages.error(request, "A assinatura no Mercado Pago ainda não foi cancelada. "
+                           "O sistema tenta de novo sozinho a cada hora.")  # fmt: skip
     feito = "bloqueada. Nada foi apagado" if bloquear else "reativada"
     messages.success(request, f"Conta de {alvo.nome} {feito}.")
     return redirect("contas:convites")

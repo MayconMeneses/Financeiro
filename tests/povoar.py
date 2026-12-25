@@ -7,6 +7,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db.models import Model
 
 from apps.alertas.servicos import configurar as configurar_alertas
+from apps.assinaturas import planos, prazos, recibos
 from apps.cartoes.servicos import antecipacao, faturas
 from apps.contas.servicos import gerar_codigos
 from apps.despesas.models import Despesa
@@ -84,5 +85,10 @@ def povoar(usuario, cliente) -> None:
     )  # fmt: skip
     configurar_alertas(usuario, {"antecedencia": 5}, IP)
     gerar_codigos(usuario, IP)
+    prazos.obter(usuario)
+    recibos.guardar_pagamento(usuario, planos.ANUAL, {
+        "id": f"77{usuario.pk}", "status": "approved", "currency_id": "BRL",
+        "transaction_amount": 249.9, "date_approved": "2026-01-10T12:00:00-03:00",
+    })  # fmt: skip
     vazias = [tabela for tabela, n in quantos(usuario).items() if not n]
     assert not vazias, f"povoar não preenche: {vazias}"

@@ -9,9 +9,11 @@ AVISOS = {
 }
 
 
-def ambiente(request) -> dict[str, str | bool]:
+def ambiente(request) -> dict[str, object]:
     return {
         "aviso_ambiente": AVISOS.get(AMBIENTE, ""),
         "na_internet": settings.HTTPS,
         "email_ligado": settings.EMAIL_LIGADO,
+        "cobranca_ligada": settings.COBRANCA_LIGADA,
+        "prazo_de_uso": getattr(request, "prazo", None),
     }

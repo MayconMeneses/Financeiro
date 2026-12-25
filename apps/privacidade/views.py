@@ -6,7 +6,10 @@ from django.utils import timezone
 from django.utils.http import content_disposition_header
 from django.views.decorators.http import require_POST, require_safe
 
+from apps.assinaturas.mercadopago import Indisponivel
+from apps.assinaturas.servicos import encerrar_cobranca
 from apps.auditoria.servicos import registrar
+from apps.caixa.servicos import OperacaoInvalida
 from apps.contas.confirmacao import confirmar_senha
 from apps.contas.forms import SenhaAtualForm
 from apps.contas.models import Usuario
@@ -14,6 +17,11 @@ from apps.copias import executar
 from apps.nucleo.acoes import ip_de
 from apps.privacidade import exportar, servicos
 from apps.privacidade.forms import ExcluirContaForm
+
+COBRANCA_ATIVA = (
+    "Não foi possível cancelar a sua assinatura no Mercado Pago, então a conta não foi excluída. "
+    "Tente de novo em alguns minutos."
+)
 
 
 def _ha_outras_contas(request) -> bool:
@@ -71,6 +79,12 @@ def excluir(request):
     status = confirmar_senha(request, form)
     if status != 200:
         return _pagina(request, form_excluir=form if status == 422 else None, status=status)
+    try:
+        # Antes de tudo: sem a conta, ninguém mais conseguiria parar a cobrança.
+        encerrar_cobranca(request.user)
+    except Indisponivel, OperacaoInvalida:
+        messages.error(request, COBRANCA_ATIVA)
+        return _pagina(request, status=503)
     servicos.excluir_conta(request.user)
     logout(request)
     messages.success(request, "Conta excluída. Os dados foram apagados do sistema.")

@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "apps.comprovantes",
     "apps.copias",
     "apps.privacidade",
+    "apps.assinaturas",
 ]
 MIDDLEWARE = [
     "apps.nucleo.middleware.IdentificadorDaRequisicao",
@@ -66,6 +67,7 @@ MIDDLEWARE = [
     # Nega por padrão: toda rota exige login, salvo as marcadas como públicas.
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "apps.assinaturas.middleware.AssinaturaEmDia",
     "apps.caixa.middleware.PrimeiroAcesso",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -151,6 +153,11 @@ EMAIL_USE_SSL = EMAIL_PORT == 465
 EMAIL_USE_TLS = not EMAIL_USE_SSL
 EMAIL_TIMEOUT = 15
 EMAIL_LIGADO = bool(EMAIL_HOST and EMAIL_HOST_PASSWORD and DEFAULT_FROM_EMAIL)
+
+# --- Cobrança pelo Mercado Pago. Sem as duas chaves, o recurso não existe e ninguém paga ---
+MP_TOKEN = ler("FIN_MP_TOKEN", "")
+MP_SEGREDO = ler("FIN_MP_SEGREDO", "")
+COBRANCA_LIGADA = bool(MP_TOKEN and MP_SEGREDO)
 
 # --- Transporte e cabeçalhos ---
 SECURE_SSL_REDIRECT = HTTPS

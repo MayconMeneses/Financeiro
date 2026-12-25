@@ -99,7 +99,14 @@
 </ul>
 <p>O sistema nunca pede senha de banco ou de cartão, CVV, PIN ou token. Ele também não move dinheiro: tudo o que você registra aqui precisa ser feito no banco por você.</p>
 
-<h2 id="aplicativo">Usar como aplicativo</h2>
+{% if cobranca_ligada %}<h2 id="assinatura">Assinatura</h2>
+<p>Os primeiros 7 dias são grátis. Depois, em <strong>Mais, Assinatura</strong>, escolha o plano mensal, no cartão, ou o anual, por Pix ou cartão.</p>
+<ul>
+  <li><strong>Paguei e nada mudou:</strong> espere alguns minutos e use <strong>Já paguei, conferir agora</strong>.</li>
+  <li><strong>O pagamento venceu:</strong> o uso continua por 7 dias. Depois disso, seus dados ficam guardados até um novo pagamento.</li>
+  <li><strong>Cancelar:</strong> a cobrança para na hora e o que já foi pago vale até o fim.</li>
+</ul>
+{% endif %}<h2 id="aplicativo">Usar como aplicativo</h2>
 {% if na_internet %}
 <ul>
   <li><strong>Android:</strong> abra o sistema no Chrome, toque no menu de três pontos e escolha “Adicionar à tela inicial” ou “Instalar app”.</li>

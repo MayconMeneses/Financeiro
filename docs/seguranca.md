@@ -16,6 +16,7 @@ O que protege seus dados, o que não protege e o que fazer em um incidente.
 | Banco | A aplicação usa um papel restrito, que não apaga o histórico financeiro nem a auditoria |
 | Comprovantes | Tipo real conferido, até 10 MB, cifrados com AES-256-GCM |
 | Cópias | Cifradas e conferidas; arquivo alterado é recusado |
+| Pagamento | O cartão é digitado na página do Mercado Pago e nunca passa pelo sistema. Os avisos só valem com a assinatura conferida, e todo valor é consultado direto no Mercado Pago |
 | Histórico | Entradas, falhas, alterações, exportações, cópias e exclusão ficam registradas |
 
 O sistema nunca pede nem guarda senha de banco ou de cartão, CVV, PIN, token ou número completo de cartão.

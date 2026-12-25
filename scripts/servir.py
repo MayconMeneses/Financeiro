@@ -67,6 +67,7 @@ def main() -> None:
 
     from waitress import serve
 
+    from apps.assinaturas.rotina import conferir_sempre
     from apps.contas.sessoes import SessionStore
     from apps.copias.situacao import AUTOMATICOS
     from apps.nucleo.retencao import limpar_vencidos
@@ -76,6 +77,8 @@ def main() -> None:
     limpar_vencidos()
     if ambiente in AUTOMATICOS:
         Thread(target=copiar_sempre, args=(ambiente,), daemon=True).start()
+    if settings.COBRANCA_LIGADA:
+        Thread(target=conferir_sempre, daemon=True).start()
     porta = PORTAS[ambiente]
     print(f"Financeiro ({ambiente}) em http://localhost:{porta}  |  Ctrl+C encerra", flush=True)
     acesso = rede(porta, https=settings.HTTPS, prefixo=settings.PREFIXO)
