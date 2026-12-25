@@ -1,5 +1,6 @@
 """Única saída para o Mercado Pago. Nenhuma função daqui deve rodar dentro de uma transação."""
 
+import http.client
 import json
 import re
 import urllib.error
@@ -58,7 +59,7 @@ def _pedir(metodo: str, caminho: str, corpo: dict[str, Any] | None = None) -> di
     except urllib.error.HTTPError as erro:
         erro.close()
         raise Recusado(erro.code) from None
-    except (OSError, ValueError) as erro:
+    except (OSError, ValueError, http.client.HTTPException) as erro:
         raise Indisponivel(type(erro).__name__) from None
     if not isinstance(dados, dict):
         raise Indisponivel("resposta inesperada")

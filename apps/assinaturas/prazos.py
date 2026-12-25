@@ -84,8 +84,10 @@ def prazo(assinatura: Assinatura) -> Prazo:
     ate = vence
     if assinatura.pago_ate:
         ate = max(ate, assinatura.pago_ate + planos.TOLERANCIA)
-    if assinatura.autorizada_em:
-        ate = max(ate, assinatura.autorizada_em + planos.PRIMEIRA_COBRANCA)
+    elif assinatura.autorizada_em and assinatura.mensal_em_curso:
+        # Quem assina durante o teste só é cobrado no fim dele.
+        cobranca = max(assinatura.autorizada_em, assinatura.teste_ate)
+        ate = max(ate, cobranca + planos.PRIMEIRA_COBRANCA)
     if dia > ate:
         return Prazo(ENCERRADA, vence, ate)
     if dia > vence:

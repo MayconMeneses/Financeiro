@@ -134,6 +134,24 @@ def _evitar_cobranca_dupla(usuario) -> None:
         _cancelar(usuario, assinatura)
 
 
+def _conferir_cobrancas(usuario, mensal: str) -> None:
+    with como_usuario(usuario.pk):
+        conhecidos = dict(
+            PagamentoAssinatura.objects.filter(usuario=usuario).values_list("numero", "situacao")
+        )
+    try:
+        cobrancas = mercadopago.cobrancas_da_mensal(mensal)
+    except mercadopago.Recusado as erro:
+        if erro.codigo != 404:
+            raise
+        return  # assinaturas antigas somem do Mercado Pago depois de um tempo
+    for cobranca in cobrancas:
+        pagamento = cobranca.get("payment") or {}
+        numero = str(pagamento.get("id") or "")
+        if numero and conhecidos.get(numero) != pagamento.get("status"):
+            recibos.guardar_pagamento(usuario, planos.MENSAL, mercadopago.ler_pagamento(numero))
+
+
 def conferir(usuario) -> None:
     """Pergunta tudo de novo ao Mercado Pago. Cobre um aviso que não chegou."""
     assinatura = _ler(usuario)
@@ -142,17 +160,9 @@ def conferir(usuario) -> None:
     _gravar(usuario, conferida_em=timezone.now())
     if assinatura.mensal_aberta:
         guardar_mensal(usuario, mercadopago.ler_mensal(assinatura.mensal_numero))
-        with como_usuario(usuario.pk):
-            conhecidos = dict(
-                PagamentoAssinatura.objects.filter(usuario=usuario).values_list(
-                    "numero", "situacao"
-                )
-            )
-        for cobranca in mercadopago.cobrancas_da_mensal(assinatura.mensal_numero):
-            pagamento = cobranca.get("payment") or {}
-            numero = str(pagamento.get("id") or "")
-            if numero and conhecidos.get(numero) != pagamento.get("status"):
-                recibos.guardar_pagamento(usuario, planos.MENSAL, mercadopago.ler_pagamento(numero))
+    if assinatura.mensal_numero:
+        # Também depois de cancelar: a última cobrança pode ter sido paga antes.
+        _conferir_cobrancas(usuario, assinatura.mensal_numero)
     anual = recibos.referencia(assinatura, planos.ANUAL)
     for pagamento in mercadopago.pagamentos_da_referencia(anual):
         if pagamento.get("external_reference") == anual:

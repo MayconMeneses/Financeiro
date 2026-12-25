@@ -135,6 +135,17 @@ def test_espera_da_primeira_cobranca_vale_uma_vez(mp, cliente, bruno):
     assert cliente.get("/").status_code == 302
 
 
+@pytest.mark.parametrize(("dias", "situacao"), [(1, 200), (3, 200), (4, 302)])
+def test_quem_assinou_no_teste_espera_a_cobranca_do_fim(mp, cliente, bruno, dias, situacao):
+    assinar(cliente)
+    mp.mensais["mensal1"]["status"] = "authorized"
+    avisar("subscription_preapproval", "mensal1")
+    Assinatura.objects.filter(usuario=bruno).update(
+        teste_ate=hoje() - timedelta(days=dias), autorizada_em=hoje() - timedelta(days=dias + 7)
+    )
+    assert cliente.get("/").status_code == situacao
+
+
 def test_cobranca_recusada_nao_libera(mp, cliente, bruno):
     vencer_teste(cliente, bruno)
     assinar(cliente)

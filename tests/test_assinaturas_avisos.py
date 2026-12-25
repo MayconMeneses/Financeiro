@@ -1,12 +1,13 @@
 """Os avisos do Mercado Pago: quem pode mandar, o que é aceito e o que se repete."""
 
+import http.client
 from datetime import timedelta
 
 import pytest
 from django.test import Client
 from django.utils import timezone
 
-from apps.assinaturas import rotina, servicos
+from apps.assinaturas import mercadopago, rotina, servicos
 from apps.assinaturas.models import Assinatura, PagamentoAssinatura
 from apps.auditoria.models import Evento
 from apps.caixa.servicos import OperacaoInvalida
@@ -164,6 +165,45 @@ def test_conferir_encontra_o_que_o_aviso_perdeu(mp, cliente, bruno):
     r = cliente.post(f"{PAINEL}conferir/", follow=True)
     assert "Acabamos de conferir" in r.content.decode()
     assert len(mp.pedidos) == antes
+
+
+def test_conferir_encontra_a_ultima_cobranca_depois_de_cancelar(mp, cliente, bruno):
+    cliente.post(f"{PAINEL}mensal/", {"email": "x@exemplo.test"})
+    mp.mensais["mensal1"]["status"] = "authorized"
+    avisar("subscription_preapproval", "mensal1")
+    mp.cobrar("mensal1", "101")
+    cliente.post(f"{PAINEL}cancelar/")
+    assert pago_ate(bruno) is None
+    cliente.post(f"{PAINEL}conferir/")
+    assert pago_ate(bruno) == somar_meses(hoje(), 1)
+
+
+@pytest.mark.parametrize("erro", [http.client.BadStatusLine("x"), http.client.IncompleteRead(b"")])
+def test_conexao_interrompida_vira_aviso_e_nao_erro_500(mp, cliente, monkeypatch, erro):
+    def cair(*args, **kwargs):
+        raise erro
+
+    monkeypatch.setattr(mercadopago, "_abrir", cair)
+    r = cliente.post(f"{PAINEL}anual/", follow=True)
+    assert "não respondeu como esperado" in r.content.decode()
+
+
+def test_uma_conta_com_erro_nao_para_a_rotina(mp, cliente, bruno, monkeypatch):
+    caio = criar_usuario("Caio")
+    dele = entrar(email="caio@exemplo.test")[0]
+    for acesso in (cliente, dele):
+        acesso.post(f"{PAINEL}anual/")
+    mp.pagar("1", anual(caio), 249.9)
+    certo = servicos.conferir
+
+    def conferir(usuario):
+        if usuario == bruno:
+            raise Assinatura.DoesNotExist
+        certo(usuario)
+
+    monkeypatch.setattr(servicos, "conferir", conferir)
+    assert rotina.conferir_todas() == 1
+    assert pago_ate(caio)
 
 
 def test_rotina_confere_com_as_regras_reais_do_banco(mp, cliente, bruno):
