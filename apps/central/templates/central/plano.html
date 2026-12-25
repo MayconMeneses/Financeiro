@@ -13,7 +13,7 @@
   {% elif situacao.situacao == 'trial' %}<p>Você pode usar tudo até {{ situacao.vence_em|date:"d/m/Y" }}, sem pagar nada.</p>
   {% elif situacao.situacao == 'past_due' %}<p>{% if situacao.tolerancia_ate %}O uso continua liberado até {{ situacao.tolerancia_ate|date:"d/m/Y" }} para você regularizar.{% else %}Regularize para não perder o acesso.{% endif %}</p>
   {% elif situacao.situacao == 'cancel_at_period_end' %}<p>Nenhuma cobrança nova será feita. O uso vale até {{ situacao.vence_em|date:"d/m/Y" }}.</p>
-  {% elif situacao.centavos %}<p>O que já foi pago vale até {{ situacao.vence_em|date:"d/m/Y" }}.</p>
+  {% elif situacao.centavos %}<p>Seu uso está garantido até {{ situacao.vence_em|date:"d/m/Y" }}.</p>
   {% else %}<p>Sua conta está sem mensalidade.</p>{% endif %}
   {% if situacao.bloqueada %}<p>Você ainda pode <a href="{% url 'dados:dados' %}">baixar seus dados ou excluir a conta</a>.</p>{% endif %}
   {% if situacao.renova %}<p>A cobrança de {{ situacao.centavos|reais }} é feita todo mês pelo Mercado Pago.</p>

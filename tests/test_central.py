@@ -178,6 +178,13 @@ def test_cada_cliente_so_recebe_a_propria_situacao(central, caio):
     assert caio.get("/despesas/").status_code == 200
 
 
+def test_quem_assina_no_teste_nao_le_que_ja_pagou(central, caio):
+    mudar(central, caio, status="active", autoBilling=True)
+    tela = caio.get("/central/").content.decode()
+    assert "Seu uso está garantido até" in tela
+    assert "já foi pago" not in tela
+
+
 def test_pagar_leva_so_ao_mercado_pago(central, caio):
     r = caio.post("/central/pagar/", {"email": "paga@exemplo.test"})
     assert central.pagina in r.content.decode()
