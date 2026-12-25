@@ -16,6 +16,7 @@ TEXTOS = {
     "conta.recuperacao_renovada": "Novos códigos de recuperação",
     "conta.confirmacao_falhou": "Senha atual incorreta em uma alteração",
     "conta.excluida": "Conta excluída",
+    "central.cadastro": "Cadastro recebido do painel central",
     "assinatura.situacao": "Assinatura mensal atualizada",
     "assinatura.pagamento": "Pagamento da assinatura registrado",
     "assinatura.cancelada": "Assinatura mensal cancelada",

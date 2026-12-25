@@ -10,6 +10,7 @@ from apps.assinaturas.mercadopago import Indisponivel
 from apps.assinaturas.servicos import encerrar_cobranca
 from apps.auditoria.servicos import registrar
 from apps.caixa.servicos import OperacaoInvalida
+from apps.central import servicos as central
 from apps.contas.confirmacao import confirmar_senha
 from apps.contas.forms import SenhaAtualForm
 from apps.contas.models import Usuario
@@ -19,7 +20,7 @@ from apps.privacidade import exportar, servicos
 from apps.privacidade.forms import ExcluirContaForm
 
 COBRANCA_ATIVA = (
-    "Não foi possível cancelar a sua assinatura no Mercado Pago, então a conta não foi excluída. "
+    "Não foi possível cancelar a sua assinatura, então a conta não foi excluída. "
     "Tente de novo em alguns minutos."
 )
 
@@ -82,6 +83,7 @@ def excluir(request):
     try:
         # Antes de tudo: sem a conta, ninguém mais conseguiria parar a cobrança.
         encerrar_cobranca(request.user)
+        central.encerrar_cobranca(request.user)
     except Indisponivel, OperacaoInvalida:
         messages.error(request, COBRANCA_ATIVA)
         return _pagina(request, status=503)

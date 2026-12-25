@@ -411,6 +411,21 @@ Dinheiro separado de verdade, fora do saldo. Tudo é informado pelo usuário.
 | `encerrado_em` | timestamp with time zone, opcional |
 | `criado_em` | timestamp with time zone |
 
+## ligacao_central
+
+Cliente cadastrado no painel central. Existe antes da conta: por isso não tem dono. Nenhuma tela lê esta tabela. O que o cliente vê fica em SituacaoCentral, com isolamento.
+
+| Coluna | Tipo |
+|---|---|
+| `id` | bigint, único |
+| `cliente` | bigint, único |
+| `nome` | varchar(80) |
+| `email` | varchar(254) |
+| `chave_cifrada` | bytea |
+| `ativacao_hash` | varchar(64), único, opcional |
+| `ativacao_ate` | timestamp with time zone, opcional |
+| `conta_id` | bigint, → `usuario`, único, opcional |
+
 ## limite_tentativa
 
 Contador por conta ou endereço. A chave é um HMAC, não o e-mail ou IP.
@@ -572,6 +587,16 @@ Parte de uma compra em uma fatura.
 
 Restrições e índices: `parcela_positiva`, `parcela_unica`.
 
+## pedido_central
+
+Pedidos já recebidos. O mesmo pedido assinado não vale duas vezes.
+
+| Coluna | Tipo |
+|---|---|
+| `id` | bigint, único |
+| `numero` | varchar(32), único |
+| `recebido_em` | timestamp with time zone |
+
 ## pessoa
 
 Só um nome ou apelido. Não tem acesso ao sistema.
@@ -706,6 +731,25 @@ Guarda só o hash da chave: quem ler o banco não consegue usar a sessão.
 | `criada_em` | timestamp with time zone |
 | `ultima_atividade` | timestamp with time zone |
 | `expira_em` | timestamp with time zone |
+
+## situacao_central
+
+Último resumo do plano recebido do painel central. É ele que decide o bloqueio.
+
+| Coluna | Tipo |
+|---|---|
+| `id` | bigint, único |
+| `usuario_id` | bigint, → `usuario` |
+| `situacao` | varchar(40) |
+| `bloqueada` | boolean |
+| `centavos` | integer |
+| `plano` | varchar(40) |
+| `vence_em` | timestamp with time zone |
+| `tolerancia_ate` | timestamp with time zone, opcional |
+| `renova` | boolean |
+| `recebida_em` | timestamp with time zone |
+
+Restrições e índices: `situacao_central_unica`.
 
 ## usuario
 

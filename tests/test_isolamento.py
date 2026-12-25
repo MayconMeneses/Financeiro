@@ -14,7 +14,7 @@ PUBLICAS = {
     "contas:pedir_link", "contas:nova_senha",
     "nucleo:privacidade", "nucleo:termos", "nucleo:saude", "nucleo:robots",
     "nucleo:ajuda", "nucleo:manifesto", "nucleo:servico", "nucleo:sem_conexao",
-    "assinaturas:aviso",
+    "assinaturas:aviso", "central:ativar", "central:cadastrar", "central:atualizar",
 }  # fmt: skip
 
 
@@ -68,7 +68,7 @@ def test_consulta_de_outro_dono_parece_inexistente(ana, bruno):
 
 def test_toda_tabela_tem_dono_ou_excecao_conhecida():
     """Falha se um módulo novo criar tabela sem usuário."""
-    sem_dono = {"LimiteTentativa", "Convite"}
+    sem_dono = {"LimiteTentativa", "Convite", "LigacaoCentral", "PedidoCentral"}
     nossos = [c for c in apps.get_app_configs() if c.name.startswith("apps.")]
     assert len(nossos) >= 9
     for config in nossos:

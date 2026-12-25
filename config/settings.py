@@ -5,7 +5,7 @@ from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 
-from config.ambiente import AMBIENTE, PASTA_DADOS, ler, ligado, lista
+from config.ambiente import AMBIENTE, PASTA_DADOS, conferir_central, ler, ligado, lista
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEBUG = AMBIENTE == "dev" and ligado("FIN_DEPURAR")
@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "apps.copias",
     "apps.privacidade",
     "apps.assinaturas",
+    "apps.central",
 ]
 MIDDLEWARE = [
     "apps.nucleo.middleware.IdentificadorDaRequisicao",
@@ -68,6 +69,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "apps.assinaturas.middleware.AssinaturaEmDia",
+    "apps.central.middleware.PlanoEmDia",
     "apps.caixa.middleware.PrimeiroAcesso",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -158,6 +160,11 @@ EMAIL_LIGADO = bool(EMAIL_HOST and EMAIL_HOST_PASSWORD and DEFAULT_FROM_EMAIL)
 MP_TOKEN = ler("FIN_MP_TOKEN", "")
 MP_SEGREDO = ler("FIN_MP_SEGREDO", "")
 COBRANCA_LIGADA = bool(MP_TOKEN and MP_SEGREDO)
+
+# --- Painel central: cadastra os clientes e cuida do plano. Sem os dois valores, não existe ---
+CENTRAL_URL = ler("FIN_CENTRAL_URL", "").rstrip("/")
+CENTRAL_SEGREDO = ler("FIN_CENTRAL_SEGREDO", "")
+CENTRAL_LIGADA = conferir_central(CENTRAL_URL, CENTRAL_SEGREDO, cobranca=COBRANCA_LIGADA)
 
 # --- Transporte e cabeçalhos ---
 SECURE_SSL_REDIRECT = HTTPS

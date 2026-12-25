@@ -11,6 +11,7 @@ from apps.caixa.servicos import configurar
 from apps.contas.models import Usuario
 from apps.nucleo.tempo import hoje
 from scripts.banco import BANCOS_DE_TESTE
+from tests.central_apoio import central  # noqa: F401 - disponível para todos os testes
 from tests.isolamento_apoio import criar_regra_de_teste
 from tests.mercadopago_apoio import mp  # noqa: F401 - disponível para todos os testes
 

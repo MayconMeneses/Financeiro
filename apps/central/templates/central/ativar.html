@@ -1,0 +1,13 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}Ativar a conta{% endblock %}
+{% block largura %}estreita{% endblock %}
+{% block conteudo %}
+<h1>Ative sua conta</h1>
+<p class="entrada">Você vai entrar com o e-mail <strong>{{ ligacao.email }}</strong>. Escolha uma senha que só você conheça.</p>
+<p>Seus lançamentos são só seus. Quem administra o sistema não os vê.</p>
+<form method="post" class="pilha" novalidate>{% csrf_token %}
+  {% include "nucleo/formulario.html" %}
+  <p class="ajuda">Ao ativar, você concorda com os <a href="{% url 'nucleo:termos' %}">termos de uso</a> e com a <a href="{% url 'nucleo:privacidade' %}">política de privacidade</a>.</p>
+  <button class="botao">Ativar a conta</button>
+</form>
+{% endblock %}

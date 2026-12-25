@@ -1,5 +1,6 @@
 """Quem administra vê quais contas existem, convida e bloqueia. Nunca vê os lançamentos delas."""
 
+from django.conf import settings
 from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -9,6 +10,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from apps.assinaturas.mercadopago import Indisponivel
 from apps.assinaturas.servicos import encerrar_cobranca
 from apps.caixa.servicos import OperacaoInvalida
+from apps.central.servicos import ligacao_de
 from apps.contas import convites, servicos
 from apps.contas.forms import ConviteForm
 from apps.contas.models import Usuario
@@ -23,6 +25,8 @@ def _exigir_administrador(request) -> None:
 @require_http_methods(["GET", "HEAD", "POST"])
 def convidar(request):
     _exigir_administrador(request)
+    if request.method == "POST" and settings.CENTRAL_LIGADA:
+        raise Http404
     form = ConviteForm(request.POST or None)
     codigo = ""
     if form.is_valid():
@@ -53,6 +57,10 @@ def bloqueio(request, pk: int, acao: str):
     _exigir_administrador(request)
     alvo = get_object_or_404(Usuario, pk=pk, administrador=False)
     bloquear = acao == "bloquear"
+    if bloquear and ligacao_de(alvo):
+        messages.error(request, "Esta conta é cuidada pelo painel central. Suspenda por lá, "
+                       "para a cobrança também parar.")  # fmt: skip
+        return redirect("contas:convites")
     servicos.mudar_bloqueio(request.user, alvo, bloquear, ip_de(request))
     if bloquear:
         try:

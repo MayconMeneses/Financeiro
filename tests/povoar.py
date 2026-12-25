@@ -5,10 +5,12 @@ from uuid import uuid4
 from django.apps import apps
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db.models import Model
+from django.utils import timezone
 
 from apps.alertas.servicos import configurar as configurar_alertas
 from apps.assinaturas import planos, prazos, recibos
 from apps.cartoes.servicos import antecipacao, faturas
+from apps.central.models import SituacaoCentral
 from apps.contas.servicos import gerar_codigos
 from apps.despesas.models import Despesa
 from apps.importacao import servicos as importacao
@@ -90,5 +92,9 @@ def povoar(usuario, cliente) -> None:
         "id": f"77{usuario.pk}", "status": "approved", "currency_id": "BRL",
         "transaction_amount": 249.9, "date_approved": "2026-01-10T12:00:00-03:00",
     })  # fmt: skip
+    SituacaoCentral.objects.create(
+        usuario=usuario, situacao="active", bloqueada=False, centavos=2499, plano="financeiro",
+        vence_em=timezone.now(), renova=True, recebida_em=timezone.now(),
+    )  # fmt: skip
     vazias = [tabela for tabela, n in quantos(usuario).items() if not n]
     assert not vazias, f"povoar não preenche: {vazias}"

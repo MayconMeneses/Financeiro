@@ -10,13 +10,14 @@
   <p>Endereço:<br><strong class="quebra">{{ endereco }}</strong></p>
   <p>Código do convite:<br><strong class="quebra"><code>{{ codigo }}</code></strong></p>
 </section>{% endif %}
-<section class="painel">
+{% if central_ligada %}<p>As contas novas são criadas no painel central, que também cuida do plano de cada uma.</p>
+{% else %}<section class="painel">
   <h2>Convidar</h2>
   <form method="post" class="pilha" novalidate>{% csrf_token %}
     {% include "nucleo/formulario.html" %}
     <button class="botao">Criar convite</button>
   </form>
-</section>
+</section>{% endif %}
 <section class="painel">
   <h2>Convites em aberto</h2>
   {% if convites %}<ul class="linhas">

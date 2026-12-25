@@ -30,14 +30,14 @@ class Recusado(Indisponivel):
         self.codigo = codigo
 
 
-class _SemDesvio(urllib.request.HTTPRedirectHandler):
+class SemDesvio(urllib.request.HTTPRedirectHandler):
     """Seguir um desvio levaria a chave de acesso para outro endereço."""
 
     def redirect_request(self, *args, **kwargs):
         return None
 
 
-_abrir = urllib.request.build_opener(_SemDesvio).open
+_abrir = urllib.request.build_opener(SemDesvio).open
 
 
 def _pedir(metodo: str, caminho: str, corpo: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -72,9 +72,8 @@ def _numero(valor: str) -> str:
     return quote(valor, safe="")
 
 
-def _pagina(dados: dict[str, Any]) -> str:
+def pagina_oficial(endereco: str) -> str:
     """Só leva o cliente a uma página do próprio Mercado Pago."""
-    endereco = str(dados.get("init_point", ""))
     partes = urlsplit(endereco)
     casa = partes.hostname or ""
     if partes.scheme != "https" or not any(casa == c or casa.endswith(f".{c}") for c in CASAS):
@@ -104,7 +103,7 @@ def criar_mensal(
     })  # fmt: skip
     if not NUMERO.fullmatch(str(dados.get("id", ""))):
         raise Indisponivel("assinatura sem número")
-    return str(dados["id"]), _pagina(dados)
+    return str(dados["id"]), pagina_oficial(str(dados.get("init_point", "")))
 
 
 def criar_anual(*, referencia: str, centavos: int, volta: str, ate: str) -> str:
@@ -124,7 +123,7 @@ def criar_anual(*, referencia: str, centavos: int, volta: str, ate: str) -> str:
         "expires": True,
         "expiration_date_to": ate,
     })  # fmt: skip
-    return _pagina(dados)
+    return pagina_oficial(str(dados.get("init_point", "")))
 
 
 def ler_mensal(numero: str) -> dict[str, Any]:

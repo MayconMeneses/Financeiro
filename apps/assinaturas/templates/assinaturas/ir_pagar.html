@@ -6,6 +6,6 @@
 <p class="entrada">O pagamento é feito na página do Mercado Pago. Depois de pagar, volte para cá: a confirmação costuma chegar em poucos minutos.</p>
 <div class="acoes">
   <a class="botao" href="{{ pagina }}" rel="noreferrer">Ir para o Mercado Pago</a>
-  <a class="secundario" href="{% url 'assinaturas:painel' %}">Voltar</a>
+  <a class="secundario" href="{{ voltar }}">Voltar</a>
 </div>
 {% endblock %}

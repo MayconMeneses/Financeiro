@@ -15,5 +15,7 @@ def ambiente(request) -> dict[str, object]:
         "na_internet": settings.HTTPS,
         "email_ligado": settings.EMAIL_LIGADO,
         "cobranca_ligada": settings.COBRANCA_LIGADA,
+        "central_ligada": settings.CENTRAL_LIGADA,
+        "plano_central": getattr(request, "plano_central", None),
         "prazo_de_uso": getattr(request, "prazo", None),
     }

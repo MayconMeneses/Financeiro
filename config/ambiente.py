@@ -42,3 +42,14 @@ def ligado(nome: str) -> bool:
 
 def lista(nome: str, padrao: str = "") -> list[str]:
     return [v.strip() for v in ler(nome, padrao).split(",") if v.strip()]
+
+
+def conferir_central(endereco: str, segredo: str, *, cobranca: bool) -> bool:
+    """Meia configuração, ou dois sistemas cobrando a mesma pessoa, impede o sistema de abrir."""
+    if not endereco and not segredo:
+        return False
+    if not endereco.startswith("https://") or len(segredo) < 32:
+        raise ImproperlyConfigured("FIN_CENTRAL_URL em https e FIN_CENTRAL_SEGREDO com 32+ letras.")
+    if cobranca:
+        raise ImproperlyConfigured("Use a cobrança direta ou o painel central, nunca os dois.")
+    return True

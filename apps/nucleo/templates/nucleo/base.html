@@ -45,6 +45,7 @@
         {% if user.administrador %}<a href="{% url 'copias:lista' %}">Cópias de segurança</a>
         <a href="{% url 'contas:convites' %}">Contas e convites</a>{% endif %}
         {% if prazo_de_uso %}<a href="{% url 'assinaturas:painel' %}">Assinatura</a>{% endif %}
+        {% if plano_central %}<a href="{% url 'central:plano' %}">Assinatura</a>{% endif %}
         <a href="{% url 'dados:dados' %}">Seus dados</a>
         <a href="{% url 'nucleo:ajuda' %}">Ajuda</a>
         <form method="post" action="{% url 'contas:sair' %}">{% csrf_token %}<button class="discreto">Sair</button></form>
@@ -57,6 +58,7 @@
 <main id="conteudo" tabindex="-1" class="{% block largura %}{% endblock %}">
   <div role="status">{% for m in messages %}<p class="mensagem {{ m.tags }}">{{ m }}</p>{% endfor %}</div>
   {% if prazo_de_uso.aviso and request.resolver_match.namespace != 'assinaturas' %}<p class="mensagem {% if prazo_de_uso.situacao == 'atraso' %}warning{% else %}info{% endif %}">{% if prazo_de_uso.situacao == 'atraso' %}O pagamento venceu. O uso continua até {{ prazo_de_uso.ate|date:"d/m/Y" }}.{% elif prazo_de_uso.situacao == 'espera' %}Aguardando a confirmação do pagamento.{% elif prazo_de_uso.situacao == 'teste' %}O teste grátis vai até {{ prazo_de_uso.vence|date:"d/m/Y" }}.{% else %}O plano anual vai até {{ prazo_de_uso.vence|date:"d/m/Y" }}.{% endif %} <a href="{% url 'assinaturas:painel' %}">Ver a assinatura</a></p>{% endif %}
+  {% if plano_central.situacao == 'past_due' and not plano_central.bloqueada and request.resolver_match.namespace != 'central' %}<p class="mensagem warning">O pagamento venceu.{% if plano_central.tolerancia_ate %} O uso continua até {{ plano_central.tolerancia_ate|date:"d/m/Y" }}.{% endif %} <a href="{% url 'central:plano' %}">Ver a assinatura</a></p>{% endif %}
   {% block conteudo %}{% endblock %}
 </main>
 <footer class="rodape">

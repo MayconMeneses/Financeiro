@@ -1,0 +1,8 @@
+{% extends "nucleo/base.html" %}
+{% block titulo %}Link inválido{% endblock %}
+{% block largura %}estreita{% endblock %}
+{% block conteudo %}
+<h1>Este link não vale mais</h1>
+<p class="entrada">Ele já foi usado ou passou das 72 horas. Peça outro a quem vendeu o sistema para você.</p>
+<p>Já ativou a conta? <a href="{% url 'contas:entrar' %}">Entre com seu e-mail e senha</a>.</p>
+{% endblock %}

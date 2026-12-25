@@ -1,0 +1,35 @@
+{% extends "nucleo/base.html" %}{% load financas %}
+{% block titulo %}Assinatura{% endblock %}
+{% block largura %}texto{% endblock %}
+{% block conteudo %}
+<h1>Assinatura</h1>
+{% if not situacao %}<section class="painel">
+  <h2>Buscando a situação</h2>
+  <p>A situação do seu plano ainda não chegou. O uso está liberado enquanto isso.</p>
+{% else %}<section class="painel">
+  <h2>{% if situacao.bloqueada %}{% if situacao.situacao == 'suspended' %}Conta suspensa{% else %}Uso encerrado{% endif %}{% elif situacao.situacao == 'trial' %}Teste grátis{% elif situacao.situacao == 'past_due' %}Pagamento vencido{% elif situacao.situacao == 'cancel_at_period_end' %}Assinatura cancelada{% else %}Em dia{% endif %}</h2>
+  {% if situacao.bloqueada and situacao.situacao == 'suspended' %}<p>Fale com quem vendeu o sistema para você. Seus dados continuam guardados.</p>
+  {% elif situacao.bloqueada %}<p>Seus dados continuam guardados e voltam assim que o pagamento for aprovado.</p>
+  {% elif situacao.situacao == 'trial' %}<p>Você pode usar tudo até {{ situacao.vence_em|date:"d/m/Y" }}, sem pagar nada.</p>
+  {% elif situacao.situacao == 'past_due' %}<p>{% if situacao.tolerancia_ate %}O uso continua liberado até {{ situacao.tolerancia_ate|date:"d/m/Y" }} para você regularizar.{% else %}Regularize para não perder o acesso.{% endif %}</p>
+  {% elif situacao.situacao == 'cancel_at_period_end' %}<p>Nenhuma cobrança nova será feita. O uso vale até {{ situacao.vence_em|date:"d/m/Y" }}.</p>
+  {% elif situacao.centavos %}<p>O que já foi pago vale até {{ situacao.vence_em|date:"d/m/Y" }}.</p>
+  {% else %}<p>Sua conta está sem mensalidade.</p>{% endif %}
+  {% if situacao.bloqueada %}<p>Você ainda pode <a href="{% url 'dados:dados' %}">baixar seus dados ou excluir a conta</a>.</p>{% endif %}
+  {% if situacao.renova %}<p>A cobrança de {{ situacao.centavos|reais }} é feita todo mês pelo Mercado Pago.</p>
+  <p><a class="secundario" href="{% url 'central:cancelar' %}">Cancelar a assinatura</a></p>{% endif %}
+{% endif %}
+  <form method="post" action="{% url 'central:conferir' %}">{% csrf_token %}
+    <button class="secundario">Conferir agora</button>
+  </form>
+</section>
+{% if situacao.pode_pagar %}<section class="painel">
+  <h2>Mensal: {{ situacao.centavos|reais }}</h2>
+  <p>Cobrado todo mês no cartão de crédito ou no saldo do Mercado Pago, até você cancelar.</p>
+  <form method="post" action="{% url 'central:pagar' %}" class="pilha" novalidate>{% csrf_token %}
+    {% include "nucleo/formulario.html" %}
+    <button class="botao">Assinar o mensal</button>
+  </form>
+</section>{% endif %}
+<p class="ajuda">O pagamento é feito na página do Mercado Pago. O sistema não recebe nem guarda dados do cartão.</p>
+{% endblock %}

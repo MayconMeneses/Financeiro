@@ -28,7 +28,7 @@ def _ip(request) -> str:
     return request.META.get("REMOTE_ADDR", "")
 
 
-def _iniciar_sessao(request, usuario) -> None:
+def iniciar_sessao(request, usuario) -> None:
     login(request, usuario)
     request.session["navegador"] = descrever(request.headers.get("User-Agent", ""))
 
@@ -72,7 +72,7 @@ def cadastrar(request):
         except servicos.EmailEmUso:
             form.add_error("email", "Já existe uma conta com este e-mail.")
         else:
-            _iniciar_sessao(request, usuario)
+            iniciar_sessao(request, usuario)
             return render(request, "contas/codigos.html", {"codigos": codigos, "primeiro": True})
     contexto = {"form": form, "primeiro": primeiro}
     return render(request, "contas/cadastrar.html", contexto, status=status)
@@ -100,7 +100,7 @@ def entrar(request):
         except servicos.CredenciaisInvalidas:
             form.add_error(None, "E-mail ou senha incorretos.")
         else:
-            _iniciar_sessao(request, usuario)
+            iniciar_sessao(request, usuario)
             seguro = url_has_allowed_host_and_scheme(
                 destino, {request.get_host()}, require_https=request.is_secure()
             )

@@ -4,6 +4,7 @@ import base64
 import secrets
 from datetime import timedelta
 
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
@@ -20,6 +21,8 @@ def _resumo(codigo: str) -> str:
 
 
 def pendentes():
+    if settings.CENTRAL_LIGADA:  # as contas nascem no painel central, que cuida do plano delas
+        return Convite.objects.none()
     return Convite.objects.filter(usado_em=None, expira_em__gt=timezone.now())
 
 

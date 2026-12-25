@@ -64,7 +64,7 @@ def _ir_pagar(request, criar):
     except mercadopago.Indisponivel:
         messages.error(request, FORA_DO_AR)
     else:
-        return render(request, "assinaturas/ir_pagar.html", {"pagina": pagina})
+        return render(request, "assinaturas/ir_pagar.html", {"pagina": pagina, "voltar": volta})
     return redirect("assinaturas:painel")
 
 

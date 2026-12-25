@@ -155,6 +155,7 @@ def test_todas_as_rotas_negam_registros_de_outra_pessoa(cliente_ana, ana, bruno)
         "recorrencias": bruno.recorrencia_set.get().pk,
         "contas": bruno.sessao_set.get().pk,
         "contas:bloquear": ana.pk, "contas:reativar": ana.pk,
+        "central:ativar": ana.pk,  # sem a ligação, a rota não existe
         "cartoes:cartao": compra.cartao_id, "cartoes:cartao_editar": compra.cartao_id,
         "cartoes:fatura": fatura.pk, "cartoes:fatura_pagar": fatura.pk,
         "cartoes:fatura_ajustar": fatura.pk, "cartoes:pagamento_estornar": pago.pk,

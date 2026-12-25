@@ -18,6 +18,7 @@
   <li>Dos arquivos importados, só o nome, um resumo que identifica o arquivo e as linhas que você confirmou. O arquivo não é guardado. Enquanto você não confirma nem descarta, o conteúdo lido fica em espera.</li>
   <li>O histórico das operações feitas na conta.</li>
   {% if cobranca_ligada %}<li>Da sua assinatura: o plano, a situação e a data, o valor e o número de cada pagamento. Os dados do cartão ficam só com o Mercado Pago.</li>{% endif %}
+  {% if central_ligada %}<li>Da sua assinatura: o plano, a situação, o valor e o vencimento. Os dados do cartão ficam só com o Mercado Pago.</li>{% endif %}
 </ul>
 <h2>O que nunca é pedido</h2>
 <p>Senha de banco ou de cartão, CVV, PIN, token ou número completo de cartão.</p>
@@ -36,6 +37,7 @@
 <p>Relatórios e a exportação dos seus dados saem sem proteção de senha. Guarde-os em lugar seguro. As cópias de segurança saem cifradas e só abrem com a chave de recuperação.</p>
 <p>O sistema não consegue apagar arquivos que você já baixou ou levou para outro lugar.</p>
 <h2>Compartilhamento e cookies</h2>
+{% if central_ligada %}<p>Seu cadastro e sua assinatura são cuidados em um painel separado, de quem vende o sistema. Ele guarda seu nome, seu e-mail e a situação dos pagamentos, e nunca recebe seus lançamentos. Ao assinar, o Mercado Pago recebe o e-mail que você informar, o valor e um código que identifica a assinatura.</p>{% endif %}
 {% if cobranca_ligada %}<p>Ao assinar, o Mercado Pago recebe o e-mail que você informar, o plano, o valor e um código que identifica a assinatura. O que você digita na página dele segue a política de privacidade dele. Nenhum lançamento é enviado.</p>{% endif %}
-<p>{% if email_ligado %}Se você pedir uma nova senha, seu e-mail e o nome da conta passam por um serviço de envio de mensagens, que pode ficar fora do Brasil. Nenhum lançamento é enviado. Fora isso{% if cobranca_ligada %} e do pagamento da assinatura{% endif %}, o{% elif cobranca_ligada %}Fora o pagamento da assinatura, o{% else %}O{% endif %} sistema não envia dados a terceiros nem usa rastreamento. São usados dois cookies essenciais: um mantém o acesso e o outro protege os formulários.</p>
+<p>{% if email_ligado %}Se você pedir uma nova senha, seu e-mail e o nome da conta passam por um serviço de envio de mensagens, que pode ficar fora do Brasil. Nenhum lançamento é enviado. Fora isso{% if cobranca_ligada or central_ligada %} e da assinatura{% endif %}, o{% elif cobranca_ligada or central_ligada %}Fora a assinatura, o{% else %}O{% endif %} sistema não envia dados a terceiros nem usa rastreamento. São usados dois cookies essenciais: um mantém o acesso e o outro protege os formulários.</p>
 {% endblock %}

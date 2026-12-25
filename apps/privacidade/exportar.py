@@ -23,6 +23,8 @@ FORA = {
     "sessao": "chaves de acesso",
     "convite": "controle de quem pode criar conta",
     "codigo_recuperacao": "códigos em formato irreversível",
+    "ligacao_central": "chave de acesso ao painel central",
+    "pedido_central": "controle contra pedido repetido",
     "limite_tentativa": "contador sem identificação",
     "chave_operacao": "controle contra envio repetido",
     "comprovante_conteudo": "vai como arquivo na pasta comprovantes",

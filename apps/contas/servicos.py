@@ -15,7 +15,7 @@ from apps.contas.sessoes import ativas, hash_da_chave
 from apps.nucleo.isolamento import como_usuario
 
 QUANTIDADE_DE_CODIGOS = 8
-_TRAVA_DE_CADASTRO = 5_434_001
+TRAVA_DE_CADASTRO = 5_434_001
 
 
 class CadastroFechado(Exception):
@@ -56,13 +56,18 @@ def _novos_codigos(usuario: Usuario) -> list[str]:
 @transaction.atomic
 def cadastrar(email: str, nome: str, senha: str, ip: str, convite: str = ""):
     with connection.cursor() as cursor:
-        cursor.execute("SELECT pg_advisory_xact_lock(%s)", [_TRAVA_DE_CADASTRO])
+        cursor.execute("SELECT pg_advisory_xact_lock(%s)", [TRAVA_DE_CADASTRO])
     primeiro = cadastro_aberto()
     if not primeiro and not convites.usar(convite):
         raise CadastroFechado
     if Usuario.objects.filter(email=normalizar_email(email)).exists():
         raise EmailEmUso  # desfaz também o uso do convite
-    usuario = Usuario.objects.criar(email, nome, senha, administrador=primeiro)
+    return criar_com_codigos(email, nome, senha, ip, administrador=primeiro)
+
+
+def criar_com_codigos(email: str, nome: str, senha: str, ip: str, *, administrador: bool = False):
+    """Quem chama já conferiu a permissão e o e-mail, dentro da mesma transação."""
+    usuario = Usuario.objects.criar(email, nome, senha, administrador=administrador)
     with como_usuario(usuario.pk):
         codigos = _novos_codigos(usuario)
         registrar("conta.criada", usuario=usuario, objeto=usuario, ip=ip)

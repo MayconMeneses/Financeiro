@@ -11,7 +11,7 @@ from apps.contas.models import Usuario
 DICA_SENHA = "Pelo menos 12 caracteres. Uma frase longa é mais fácil de lembrar."
 
 
-def _senha(rotulo: str, *, nova: bool, ajuda: str = "") -> forms.CharField:
+def campo_de_senha(rotulo: str, *, nova: bool, ajuda: str = "") -> forms.CharField:
     preenchimento = "new-password" if nova else "current-password"
     campo = forms.PasswordInput(attrs={"autocomplete": preenchimento, "maxlength": 128})
     return forms.CharField(label=rotulo, strip=False, widget=campo, max_length=128, help_text=ajuda)
@@ -51,8 +51,8 @@ class CadastroForm(NovaSenhaMixin):
         widget=forms.TextInput(attrs={"autocomplete": "name"}),
     )
     email = _email()
-    senha = _senha("Senha", nova=True, ajuda=DICA_SENHA)
-    senha_repetida = _senha("Repita a senha", nova=True)
+    senha = campo_de_senha("Senha", nova=True, ajuda=DICA_SENHA)
+    senha_repetida = campo_de_senha("Repita a senha", nova=True)
 
     def __init__(self, *args, primeiro: bool, **kwargs):
         super().__init__(*args, **kwargs)
@@ -64,7 +64,7 @@ class CadastroForm(NovaSenhaMixin):
                 widget=forms.TextInput(attrs={"autocomplete": "off", "spellcheck": "false"}),
             )
         elif settings.CODIGO_INSTALACAO:
-            self.fields["codigo_instalacao"] = _senha("Código de instalação", nova=False)
+            self.fields["codigo_instalacao"] = campo_de_senha("Código de instalação", nova=False)
 
     def clean_codigo_instalacao(self):
         codigo = self.cleaned_data["codigo_instalacao"]
@@ -90,7 +90,7 @@ class ConviteForm(forms.Form):
 
 class EntrarForm(forms.Form):
     email = _email()
-    senha = _senha("Senha", nova=False)
+    senha = campo_de_senha("Senha", nova=False)
 
 
 class RecuperarForm(NovaSenhaMixin):
@@ -101,8 +101,8 @@ class RecuperarForm(NovaSenhaMixin):
         help_text="Um dos códigos mostrados quando a conta foi criada.",
         widget=forms.TextInput(attrs={"autocomplete": "off", "spellcheck": "false"}),
     )
-    senha = _senha("Nova senha", nova=True, ajuda=DICA_SENHA)
-    senha_repetida = _senha("Repita a nova senha", nova=True)
+    senha = campo_de_senha("Nova senha", nova=True, ajuda=DICA_SENHA)
+    senha_repetida = campo_de_senha("Repita a nova senha", nova=True)
 
 
 class PedirLinkForm(forms.Form):
@@ -110,8 +110,8 @@ class PedirLinkForm(forms.Form):
 
 
 class NovaSenhaForm(NovaSenhaMixin):
-    senha = _senha("Nova senha", nova=True, ajuda=DICA_SENHA)
-    senha_repetida = _senha("Repita a nova senha", nova=True)
+    senha = campo_de_senha("Nova senha", nova=True, ajuda=DICA_SENHA)
+    senha_repetida = campo_de_senha("Repita a nova senha", nova=True)
 
     def __init__(self, *args, usuario: Usuario, **kwargs):
         self.usuario = usuario
@@ -121,7 +121,7 @@ class NovaSenhaForm(NovaSenhaMixin):
 class SenhaAtualForm(forms.Form):
     """Exige a senha atual em operações sensíveis."""
 
-    senha_atual = _senha("Senha atual", nova=False)
+    senha_atual = campo_de_senha("Senha atual", nova=False)
 
     def __init__(self, *args, usuario: Usuario, **kwargs):
         self.usuario = usuario
@@ -135,6 +135,6 @@ class SenhaAtualForm(forms.Form):
 
 
 class TrocarSenhaForm(SenhaAtualForm, NovaSenhaMixin):
-    senha = _senha("Nova senha", nova=True, ajuda=DICA_SENHA)
-    senha_repetida = _senha("Repita a nova senha", nova=True)
+    senha = campo_de_senha("Nova senha", nova=True, ajuda=DICA_SENHA)
+    senha_repetida = campo_de_senha("Repita a nova senha", nova=True)
     field_order = ("senha_atual", "senha", "senha_repetida")
