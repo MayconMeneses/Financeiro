@@ -7,6 +7,7 @@ import urllib.error
 import urllib.request
 from datetime import UTC, datetime
 from typing import Any
+from urllib.parse import urlencode
 
 from django.conf import settings
 
@@ -73,7 +74,10 @@ def _curto(valor: Any) -> str:
 
 def resumo(ligacao: LigacaoCentral) -> dict[str, Any]:
     """Confere campo a campo: uma resposta estranha não pode bloquear nem liberar ninguém."""
-    dados = _pedir(ligacao, "financeiro.billingSummary")
+    # O teste grátis conta da ativação: o painel central só sabe dela por aqui, e a usa uma vez só.
+    criada = int(ligacao.conta.criado_em.timestamp() * 1000) if ligacao.conta else 0
+    entrada = urlencode({"input": json.dumps({"accessCreatedAt": criada})})
+    dados = _pedir(ligacao, f"financeiro.billingSummary?{entrada}")
     try:
         limite = dados["graceEndsAt"]
         return {

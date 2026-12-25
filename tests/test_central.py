@@ -37,11 +37,12 @@ def mudar(central, acesso, **mudancas):
     assert rotina.atualizar_todas() == 0
 
 
-def test_cadastro_ativacao_e_acesso(caio):
+def test_cadastro_ativacao_e_acesso(central, caio):
     usuario = Usuario.objects.get(email="caio@exemplo.test")
     assert not usuario.administrador
     assert "Teste grátis" in caio.get("/central/").content.decode()
     assert SituacaoCentral.objects.get(usuario=usuario).centavos == 2499
+    assert central.ativada == int(usuario.criado_em.timestamp() * 1000)
 
 
 def test_o_cadastro_nao_cria_conta_nem_guarda_a_chave_aberta(central, ana):

@@ -6,6 +6,7 @@ import time
 import urllib.error
 from email.message import Message
 from io import BytesIO
+from urllib.parse import parse_qs
 
 import pytest
 from django.test import Client
@@ -22,11 +23,14 @@ class PainelFalso:
         self.resumos: dict[str, dict] = {}
         self.pedidos: list[tuple[str, str, dict | None]] = []
         self.recusar = 0
+        self.ativada = 0
         self.fechado: object = {"closed": True}
 
     def abrir(self, pedido, timeout):
         chave = pedido.get_header("Authorization").removeprefix("Bearer ")
-        acao = pedido.full_url.rsplit("/", 1)[1]
+        acao, _, entrada = pedido.full_url.rsplit("/", 1)[1].partition("?")
+        if entrada:
+            self.ativada = json.loads(parse_qs(entrada)["input"][0])["accessCreatedAt"]
         self.pedidos.append((acao, chave, json.loads(pedido.data) if pedido.data else None))
         if self.recusar:
             raise urllib.error.HTTPError(
