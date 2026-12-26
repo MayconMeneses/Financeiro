@@ -93,9 +93,9 @@ def resumo(ligacao: LigacaoCentral) -> dict[str, Any]:
         raise Indisponivel("resumo inesperado") from erro
 
 
-def pagar(ligacao: LigacaoCentral, plano: str, email: str, volta: str) -> str:
+def pagar(ligacao: LigacaoCentral, plano: str, volta: str) -> str:
     """Devolve a página do Mercado Pago, ou vazio quando não há nada a pagar."""
-    corpo = {"planKey": plano, "payerEmail": email, "backUrl": volta}
+    corpo = {"planKey": plano, "backUrl": volta}
     dados = _pedir(ligacao, "billing.changePlan", corpo, ESPERA_DO_PAGAMENTO)
     if isinstance(dados, dict) and dados.get("applied") is True:
         return ""

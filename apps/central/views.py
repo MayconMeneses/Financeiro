@@ -12,7 +12,6 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.assinaturas.mercadopago import Indisponivel
-from apps.assinaturas.views import EmailDoPagadorForm
 from apps.caixa.servicos import OperacaoInvalida
 from apps.central import painel, servicos
 from apps.central.models import LigacaoCentral
@@ -42,18 +41,11 @@ def _ligacao(request):
     return ligacao
 
 
-def _tela(request, form=None, status=200):
-    contexto = {
-        "situacao": servicos.situacao_de(request.user),
-        "form": form or EmailDoPagadorForm(initial={"email": request.user.email}),
-    }
-    return render(request, "central/plano.html", contexto, status=status)
-
-
 @require_safe
 def plano(request):
     _ligacao(request)
-    return _tela(request)
+    contexto = {"situacao": servicos.situacao_de(request.user)}
+    return render(request, "central/plano.html", contexto)
 
 
 @require_POST
@@ -61,12 +53,9 @@ def pagar(request):
     ligacao, situacao = _ligacao(request), servicos.situacao_de(request.user)
     if not situacao or not situacao.pode_pagar:
         return redirect("central:plano")
-    form = EmailDoPagadorForm(request.POST)
-    if not form.is_valid():
-        return _tela(request, form, status=422)
     volta = request.build_absolute_uri(reverse("central:plano"))
     try:
-        pagina = painel.pagar(ligacao, situacao.plano, form.cleaned_data["email"], volta)
+        pagina = painel.pagar(ligacao, situacao.plano, volta)
     except Indisponivel:
         messages.error(request, FORA_DO_AR)
         return redirect("central:plano")

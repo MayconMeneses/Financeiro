@@ -187,14 +187,14 @@ def test_quem_assina_no_teste_nao_le_que_ja_pagou(central, caio):
 
 
 def test_pagar_leva_so_ao_mercado_pago(central, caio):
-    r = caio.post("/central/pagar/", {"email": "paga@exemplo.test"})
+    r = caio.post("/central/pagar/")
     assert central.pagina in r.content.decode()
     acao, chave, corpo = central.pedidos[-1]
     assert (acao, chave) == ("billing.changePlan", caio.chave)
-    assert corpo == {"planKey": "financeiro", "payerEmail": "paga@exemplo.test",
+    assert corpo == {"planKey": "financeiro",
                      "backUrl": "http://testserver/central/"}  # fmt: skip
     central.pagina = "https://mercadopago.com.br.golpe.test/"
-    r = caio.post("/central/pagar/", {"email": "paga@exemplo.test"})
+    r = caio.post("/central/pagar/")
     assert r.status_code == 302
 
 
@@ -204,7 +204,7 @@ def test_pagar_leva_so_ao_mercado_pago(central, caio):
 )
 def test_sem_nada_a_pagar_nao_abre_cobranca(central, caio, mudanca):
     mudar(central, caio, **mudanca)
-    caio.post("/central/pagar/", {"email": "paga@exemplo.test"})
+    caio.post("/central/pagar/")
     assert central.pedidos[-1][0] == "financeiro.billingSummary"
 
 

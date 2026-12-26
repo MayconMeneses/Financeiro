@@ -26,8 +26,8 @@
 {% if situacao.pode_pagar %}<section class="painel">
   <h2>Mensal: {{ situacao.centavos|reais }}</h2>
   <p>Cobrado todo mês no cartão de crédito ou no saldo do Mercado Pago, até você cancelar.</p>
-  <form method="post" action="{% url 'central:pagar' %}" class="pilha" novalidate>{% csrf_token %}
-    {% include "nucleo/formulario.html" %}
+  <p>Quem paga pode ser outra pessoa: basta entrar no Mercado Pago com a conta dela.</p>
+  <form method="post" action="{% url 'central:pagar' %}">{% csrf_token %}
     <button class="botao">Assinar o mensal</button>
   </form>
 </section>{% endif %}
