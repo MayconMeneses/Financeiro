@@ -1,0 +1,32 @@
+{
+  "titulo": { "pt-BR": "Arquitetura: Financeiro", "en": "Architecture: Financeiro" },
+  "grupos": {
+    "telas": { "nome": { "pt-BR": "Telas", "en": "Screens" }, "cor": "#78b8f0" },
+    "contas": { "nome": { "pt-BR": "Movimento", "en": "Money flow" }, "cor": "#6fe3b4" },
+    "regras": { "nome": { "pt-BR": "Regras de negócio", "en": "Business rules" }, "cor": "#a48ee8" },
+    "servidor": { "nome": { "pt-BR": "Servidor", "en": "Server" }, "cor": "#6fe3b4" },
+    "dados": { "nome": { "pt-BR": "Dados", "en": "Data" }, "cor": "#f2ab4b" },
+    "testes": { "nome": { "pt-BR": "Testes", "en": "Tests" }, "cor": "#e58aa5" },
+    "apoio": { "nome": { "pt-BR": "Ferramentas", "en": "Tools" }, "cor": "#9fb0c4" }
+  },
+  "modulos": [
+    { "nome": { "pt-BR": "Painel", "en": "Panel" }, "grupo": "telas", "caminhos": ["apps/painel", "apps/central", "apps/nucleo"] },
+    { "nome": { "pt-BR": "Gráficos", "en": "Charts" }, "grupo": "telas", "caminhos": ["apps/graficos"] },
+    { "nome": { "pt-BR": "Relatórios", "en": "Reports" }, "grupo": "telas", "caminhos": ["apps/relatorios"] },
+    { "nome": { "pt-BR": "Receitas e despesas", "en": "Income and expenses" }, "grupo": "contas", "caminhos": ["apps/receitas", "apps/despesas", "apps/categorias"] },
+    { "nome": { "pt-BR": "Caixa", "en": "Cash" }, "grupo": "contas", "caminhos": ["apps/caixa", "apps/sobras"] },
+    { "nome": { "pt-BR": "Cartões", "en": "Cards" }, "grupo": "contas", "caminhos": ["apps/cartoes"] },
+    { "nome": { "pt-BR": "Assinaturas e recorrências", "en": "Subscriptions" }, "grupo": "contas", "caminhos": ["apps/assinaturas", "apps/recorrencias"] },
+    { "nome": { "pt-BR": "Comprovantes", "en": "Receipts" }, "grupo": "contas", "caminhos": ["apps/comprovantes"] },
+    { "nome": { "pt-BR": "Importação", "en": "Import" }, "grupo": "contas", "caminhos": ["apps/importacao"] },
+    { "nome": { "pt-BR": "Regras de cálculo", "en": "Calculation rules" }, "grupo": "regras", "caminhos": ["apps/dominio"] },
+    { "nome": { "pt-BR": "Orçamento e planos", "en": "Budget and planning" }, "grupo": "regras", "caminhos": ["apps/orcamento", "apps/planejamento"] },
+    { "nome": { "pt-BR": "Reservas e investimentos", "en": "Savings and investments" }, "grupo": "regras", "caminhos": ["apps/reservas", "apps/investimentos"] },
+    { "nome": { "pt-BR": "Alertas", "en": "Alerts" }, "grupo": "regras", "caminhos": ["apps/alertas"] },
+    { "nome": { "pt-BR": "Contas de acesso", "en": "User accounts" }, "grupo": "servidor", "caminhos": ["apps/contas", "apps/familia"] },
+    { "nome": { "pt-BR": "Privacidade e auditoria", "en": "Privacy and audit" }, "grupo": "servidor", "caminhos": ["apps/privacidade", "apps/auditoria"] },
+    { "nome": { "pt-BR": "Cópias de segurança", "en": "Backups" }, "grupo": "dados", "caminhos": ["apps/copias"] },
+    { "nome": { "pt-BR": "Testes", "en": "Tests" }, "grupo": "testes", "caminhos": ["tests"] },
+    { "nome": { "pt-BR": "Configuração", "en": "Configuration" }, "grupo": "apoio", "caminhos": ["config", "scripts", "manage.py", "apps/__init__.py"] }
+  ]
+}
